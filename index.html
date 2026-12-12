@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시국선언 육각 지도</title>
+<meta name="claude:search" content="조희대 대법원장 탄핵소추와 관련해 시국선언문을 낸 대학을 육각형 하나씩으로 놓은 육각 카토그램 지도. 가는 글꼴과 촘촘한 괘선으로 짠 고밀도 인포그래픽 화면으로, 시간대별 누적 그래프와 시간당 선언 막대, 시도별 참여 표, 선언 기록 목록이 지도와 함께 움직인다. 시간 슬라이더와 재생 버튼으로 선언이 늘어나는 과정을 보고, 대학을 누르면 선언 목록과 원문 링크가 나온다. 헥스맵, 벌집 지도, 타임라인, 대시보드.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+/* 고밀도 인포그래픽: 흰 바탕에 아주 가는 글자와 머리카락 괘선, 그 사이에 드문드문 아주 굵은 글자. 위에 시간축 그래프, 아래 세 단(시도 표 / 지도 / 범례, 선택, 기록). 색은 선언 조각에만. */
+:root{color-scheme:light;--surface:#ffffff;--ink:#0a0a0a;--muted:#707070;--faint:#a8a8a8;--line:#dcdcdc;--off:#ececec;--blank:#f6f6f6;
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;
+--body:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--surface:#191919;--ink:#f4f4f4;--muted:#a0a0a0;--faint:#6e6e6e;--line:#383838;--off:#2c2c2c;--blank:#202020;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23}}
+:root[data-theme="dark"]{color-scheme:dark;--surface:#191919;--ink:#f4f4f4;--muted:#a0a0a0;--faint:#6e6e6e;--line:#383838;--off:#2c2c2c;--blank:#202020;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--surface);color:var(--ink);font-family:var(--body);font-weight:300;font-size:13px;line-height:1.5}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:.5px}
+:focus-visible{outline:1.5px solid var(--ink);outline-offset:2px}
+.tag,#dMeta,.rw span,.legend small,.log time,.time .note,.ticks,.rnum,#chart text{letter-spacing:-.04em}
+.cap{font:500 10px var(--mono);letter-spacing:-.04em;color:var(--muted);text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1360px;margin:0 auto;padding:0 18px 40px}
+.bar{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:9px 0;border-bottom:2.5px solid var(--ink);font:400 10.5px var(--mono);letter-spacing:-.04em}
+.bar b{font-weight:600}
+.bar span:last-child{color:var(--muted)}
+.bar span:last-child b{color:var(--ink)}
+header{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px 36px;align-items:end;padding:18px 0 14px}
+@media (max-width:900px){header{grid-template-columns:minmax(0,1fr)}}
+header h1{font-weight:100;font-size:clamp(30px,6.2vw,84px);line-height:.94;letter-spacing:-.045em;margin:0;white-space:nowrap;word-break:keep-all}
+header h1 b{font-weight:900;letter-spacing:-.05em}
+.lede{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;color:var(--muted);font-size:12px;line-height:1.55;max-width:640px}
+.lede b{color:var(--ink);font-weight:700}
+.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:.5px solid var(--ink)}
+.totals div{padding:8px 0 0 10px;border-left:.5px solid var(--line)}
+.totals div:first-child{padding-left:0;border-left:0}
+.totals b{display:block;font-weight:100;font-size:clamp(34px,5vw,68px);line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.totals div:first-child b{font-weight:800}
+.totals span{display:block;margin-top:5px}
+.basis{margin:10px 0 0;padding-top:8px;border-top:.5px solid var(--line);color:var(--muted);font-size:11.5px;line-height:1.55;word-break:keep-all}
+</style>
+<div class="wrap">
+<div class="bar"><span><b>조희대 대법원장 탄핵소추 이후</b> 대학가 시국선언 기록</span><span>최종 데이터 업데이트 <b>2026년 12월 12일 11:35</b> (한국 시간)</span></div>
+<header>
+  <div>
+    <h1>대학<b>시국선언</b>지도</h1>
+  </div>
+  <div>
+    <div class="totals">
+      <div><b id="tU"></b><span class="cap">참여 대학</span></div>
+      <div><b id="tS"></b><span class="cap">선언</span></div>
+      <div><b id="tA"></b><span class="cap">전체 대학</span></div>
+    </div>
+    <p class="basis">참여 대학은 학생 명의의 선언이 한 건 이상 확인된 대학입니다. 전체 대학은 4년제 일반대학과 교육대학, 과학기술원을 본교 기준으로 센 것입니다. 전문대학을 포함해 이 범위 밖의 학교도 선언이 확인되면 지도에 추가합니다.</p>
+  </div>
+</header>
+
+<style>
+.time{border-top:.5px solid var(--ink);border-bottom:.5px solid var(--ink);padding:8px 0 2px}
+.time .row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.time button{border:.5px solid var(--ink);border-radius:0;background:var(--ink);color:var(--surface);font:600 11px var(--mono);letter-spacing:-.04em;padding:5px 12px;cursor:pointer;min-width:74px}
+.time output{font-weight:100;font-size:30px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.time .note{margin-left:auto;color:var(--muted);font:400 10.5px var(--mono)}
+.time input[type=datetime-local]{font:400 11px var(--mono);padding:3px 5px;border:.5px solid var(--muted);border-radius:0;background:var(--surface);color:inherit}
+#chart{display:block;width:100%;height:150px;margin-top:6px;cursor:ew-resize;touch-action:none}
+#chart text{font:400 9.5px var(--mono);fill:var(--muted)}
+#chart .em{fill:var(--ink);font-weight:600}
+#chart .grid{stroke:var(--line);stroke-width:.5}
+#chart .day{stroke:var(--ink);stroke-width:.5}
+#chart .cum{fill:none;stroke:var(--ink);stroke-width:1.25}
+#chart .area{fill:var(--off)}
+#chart .future{fill:var(--surface);opacity:.8}
+#chart .cursor{stroke:var(--ink);stroke-width:1}
+.time input[type=range]{width:100%;margin:0;accent-color:var(--ink);height:16px}
+.ticks{position:relative;height:16px;font:400 9.5px var(--mono);color:var(--muted)}
+.ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+</style>
+<section class="time" id="timeBox">
+  <div class="row"><button type="button" id="play">▶ 재생</button><output id="tLbl" for="tl"></output><span class="cap">누적 참여 대학과 시간당 선언 건수</span><span class="note" id="chartNote"></span><input type="datetime-local" id="dt" aria-label="날짜와 시각 직접 고르기" step="600"></div>
+  <svg id="chart" role="img" aria-label="시간대별 누적 참여 대학 수와 시간당 선언 건수"></svg>
+  <input type="range" id="tl" min="0" step="10" aria-label="시간 이동">
+  <div class="ticks" id="ticks"></div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:218px minmax(0,1fr) 310px;gap:26px;align-items:start;padding-top:14px}
+@media (max-width:1120px){.grid{grid-template-columns:minmax(0,1fr) 310px}.left{grid-column:1/-1;order:3;display:grid;grid-template-columns:1fr 1fr;gap:26px}}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.left{grid-template-columns:minmax(0,1fr)}}
+.box{border-top:2px solid var(--ink);padding-top:7px;margin-bottom:20px}
+.box>.cap{display:flex;justify-content:space-between;margin-bottom:6px}
+.rows{display:grid;font-variant-numeric:tabular-nums}
+.rw{display:grid;grid-template-columns:34px 1fr 46px;gap:8px;align-items:center;padding:3.5px 0;border-bottom:.5px solid var(--line);font-size:12px}
+.rw b{font-weight:700}
+.rw.zero b{font-weight:300;color:var(--muted)}
+.rw i{display:block;height:7px;background:var(--off);position:relative}
+.rw i u{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.rw span{font:400 10.5px var(--mono);text-align:right;color:var(--muted)}
+.rw span em{font-style:normal;color:var(--ink);font-weight:600}
+.rw.cat{grid-template-columns:1fr auto;row-gap:4px;padding:5px 0}
+.rw.cat i{grid-column:1/-1;order:3;height:6px}
+.rw.cat b{font-weight:400;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.rw.cat b::before{content:"";width:8px;height:8px;background:var(--c)}
+.rw.cat i u{background:var(--c)}
+.map{position:relative}
+.switch{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 4px}
+.switch button{display:inline-flex;align-items:center;gap:9px;padding:4px 10px 4px 6px;border:.5px solid var(--ink);border-radius:0;background:var(--surface);font:600 11px var(--mono);letter-spacing:-.04em;color:inherit;cursor:pointer}
+.switch i{width:28px;height:14px;background:var(--line);position:relative;transition:background .15s}
+.switch i::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;background:var(--surface);transition:left .15s}
+.switch button[aria-checked="true"] i{background:var(--ink)}
+.switch button[aria-checked="true"] i::after{left:16px}
+.switch small{color:var(--muted);font-size:11.5px}
+.map svg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto}
+.map svg.all{max-width:none}
+.hex{cursor:pointer;transition:opacity .15s;transform-box:fill-box;transform-origin:center}
+.hex.dim{opacity:.2}
+.hex:focus{outline:none}
+.core{fill:var(--surface)}
+.hex.none .core{fill:var(--blank)}
+.hex.none .lbl{fill:var(--faint);font-weight:300}
+.hex.none .wg{display:none}
+.hex.gone{display:none}
+.hex.pop{animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.55)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+.hex.born{animation:born .45s ease-out}
+@keyframes born{0%{transform:scale(0);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+.hex.lit .wg{animation:lit .5s ease-out}
+@keyframes lit{0%{opacity:0}100%{opacity:1}}
+.wedge{stroke:var(--surface);stroke-width:1;stroke-linejoin:round}
+.edge{fill:none;stroke:var(--line);stroke-width:.6}
+.hex:hover .edge,.hex:focus-visible .edge{stroke:var(--ink);stroke-width:2}
+.border{stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;pointer-events:none}
+.selring{fill:none;stroke:var(--ink);stroke-width:4.5;stroke-linejoin:round;pointer-events:none}
+.lbl{font:700 9.5px var(--body);fill:var(--ink);text-anchor:middle;pointer-events:none}
+svg.all .lbl{font-size:11.5px}
+.cnt{font:600 9.5px var(--mono);fill:#111;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.region{font:800 13px var(--body);fill:var(--ink);letter-spacing:.04em}
+.region.in{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.rnum{font:300 10px var(--mono);fill:var(--muted)}
+.lead{fill:none;stroke:var(--ink);stroke-width:.5}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);font-size:11.5px;line-height:1.45;padding:6px 9px;max-width:230px;opacity:0;transition:opacity .1s;z-index:2}
+.tip b{display:block;font-weight:700}
+.legend{display:grid}
+.legend button{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;width:100%;padding:3px 4px;border:0;border-bottom:.5px solid var(--line);border-radius:0;background:none;color:inherit;font:inherit;font-weight:400;text-align:left;cursor:pointer}
+.legend button:hover{background:var(--blank)}
+.legend button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.legend button[aria-pressed="true"] small{color:inherit}
+.legend small{color:var(--muted);font:400 10.5px var(--mono)}
+.legend svg{display:block}
+.hint{color:var(--muted);font-size:11px;margin:6px 0 0}
+#dName{display:flex;align-items:center;gap:8px;font-size:30px;font-weight:100;line-height:1.05;margin:2px 0 2px;letter-spacing:-.04em}
+#dName svg{flex:none}
+#dMeta{color:var(--muted);font:400 10.5px var(--mono);margin:0 0 6px}
+.item{border-top:.5px solid var(--line);padding:8px 0}
+.tag{display:inline-flex;align-items:center;gap:6px;font:400 10.5px var(--mono);color:var(--muted)}
+.tag i{width:8px;height:8px;display:inline-block}
+.item h3{font-size:13px;font-weight:700;margin:3px 0 1px}
+.item .t{font-size:12.5px;margin:3px 0 0}
+.item .g{font-size:12px;color:var(--muted);margin:3px 0 0}
+.item .l{font-size:11.5px;margin:4px 0 0;display:flex;gap:10px;flex-wrap:wrap}
+.log{max-height:330px;overflow:auto;border-bottom:.5px solid var(--line)}
+.log button{display:grid;grid-template-columns:62px 8px 1fr;gap:7px;align-items:baseline;width:100%;padding:3px 0;border:0;border-bottom:.5px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.log button:hover{background:var(--blank)}
+.log time{font:400 10px var(--mono);color:var(--muted)}
+.log i{width:8px;height:8px;align-self:center}
+.log span{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log span b{font-weight:700}
+.foot{display:flex;gap:10px 40px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:2.5px solid var(--ink);font-size:12.5px}
+.foot div{display:grid;gap:3px}
+.foot .stance{flex:1 0 100%;margin:0 0 6px;font-size:13.5px;font-weight:400}
+.foot b{font-weight:700}
+</style>
+<div class="grid">
+  <div class="left">
+    <div class="box">
+      <div class="cap"><span>시도별 참여</span><span>참여 / 전체</span></div>
+      <div class="rows" id="sido"></div>
+    </div>
+    <div class="box">
+      <div class="cap"><span>주체별 선언</span><span>건</span></div>
+      <div class="rows" id="cats"></div>
+    </div>
+  </div>
+  <div class="map" id="mapBox">
+    <div class="switch"><button type="button" id="sw" role="switch" aria-checked="true"><i></i>전체 대학 지도</button><small id="swNote"></small></div>
+    <svg id="map" role="group" aria-label="대학별 시국선언 육각 지도"></svg>
+    <div class="tip" id="tip"></div>
+  </div>
+  <div class="side">
+    <div class="box">
+      <div class="cap"><span>조각 읽는 법</span><span>대학 수</span></div>
+      <div class="legend" id="legend"></div>
+      <p class="hint">항목을 누르면 그 선언이 나온 대학만 남습니다. 선언이 두 건 이상이면 조각 안에 건수를 적었습니다.</p>
+    </div>
+    <div class="box" aria-live="polite">
+      <div class="cap"><span>선택한 대학</span></div>
+      <h3 id="dName"></h3>
+      <p id="dMeta"></p>
+      <div id="dList"></div>
+    </div>
+    <div class="box">
+      <div class="cap"><span>최근 순 기록</span><span id="logN"></span></div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+</div>
+<footer class="foot">
+  <p class="stance">특정 정치적 입장을 지지하거나 반대하지 않습니다. 대학가 시국선언이 확산된 과정을 시간순으로 기록합니다.</p>
+  <div><span class="cap">최종 데이터 업데이트</span><b>2026년 12월 12일 11:35</b></div>
+  <div><span class="cap">만든 사람</span><a href="https://www.instagram.com/designer_junwon/" target="_blank" rel="noopener">Instagram @designer_junwon</a></div>
+  <div><span class="cap">연락처</span><a href="mailto:june12630@gmail.com">june12630@gmail.com</a></div>
+</footer>
+</div>
+
+<script>
+const CATS=[
+ {k:'총학과 중앙운영위',d:'총학생회, 중앙운영위원회, 총동아리연합회'},
+ {k:'단과대',d:'단과대학 학생회, 운영위원회'},
+ {k:'학과',d:'학과, 학부 학생회'},
+ {k:'학생 일동과 단체',d:'학생 일동, 학번 단위, 학생 단체'},
+ {k:'개인',d:'실명 대자보와 개인 성명'},
+ {k:'대학 간 공동',d:'여러 대학이 함께 낸 선언'}];
+// x는 벌집 격자의 가로 칸(홀수 줄은 0.5 밀림), r은 줄, g는 시도
+const U={
+kau:{n:'한국항공대학교',s:['한국','항공대'],x:3,r:0,g:'경기'},kmu:{n:'국민대학교',s:['국민대'],x:4,r:0,g:'서울'},sogang:{n:'서강대학교',s:['서강대'],x:1.5,r:1,g:'서울'},kangwon:{n:'강원대학교',s:['강원대'],x:6.5,r:1,g:'강원'},
+mju:{n:'명지대학교',s:['명지대'],x:2.5,r:1,g:'서울'},mtu:{n:'감리교신학대학교',s:['감신대'],x:3.5,r:1,g:'서울'},skku:{n:'성균관대학교',s:['성균관대'],x:4.5,r:1,g:'서울'},skuniv:{n:'서경대학교',s:['서경대'],x:5.5,r:1,g:'서울'},
+inu:{n:'인천대학교',s:['인천대'],x:1,r:2,g:'인천'},yonsei:{n:'연세대학교',s:['연세대'],x:2,r:2,g:'서울'},ewha:{n:'이화여자대학교',s:['이화여대'],x:3,r:2,g:'서울'},ku:{n:'고려대학교',s:['고려대'],x:4,r:2,g:'서울'},khu:{n:'경희대학교',s:['경희대'],x:5,r:2,g:'서울'},hufs:{n:'한국외국어대학교',s:['한국외대'],x:6,r:2,g:'서울'},
+inha:{n:'인하대학교',s:['인하대'],x:0.5,r:3,g:'인천'},stu:{n:'서울신학대학교',s:['서울','신학대'],x:1.5,r:3,g:'경기'},cau:{n:'중앙대학교',s:['중앙대'],x:2.5,r:3,g:'서울'},hyu:{n:'한양대학교',s:['한양대'],x:3.5,r:3,g:'서울'},uos:{n:'서울시립대학교',s:['서울','시립대'],x:4.5,r:3,g:'서울'},konkuk:{n:'건국대학교',s:['건국대'],x:5.5,r:3,g:'서울'},
+tukorea:{n:'한국공학대학교',s:['한국','공학대'],x:2,r:4,g:'경기'},snu:{n:'서울대학교',s:['서울대'],x:3,r:4,g:'서울'},gachon:{n:'가천대학교',s:['가천대'],x:5,r:4,g:'경기'},snue:{n:'서울교육대학교',s:['서울교대'],x:4,r:4,g:'서울'},cuk:{n:'가톨릭대학교',s:['가톨릭대'],x:1,r:4,g:'경기'},
+erica:{n:'한양대학교 ERICA',s:['한양대','ERICA'],x:2.5,r:5,g:'경기'},dku:{n:'단국대학교',s:['단국대'],x:3.5,r:5,g:'경기'},ut:{n:'국립한국교통대학교',s:['한국','교통대'],x:5.5,r:5,g:'충북'},
+hanseo:{n:'한서대학교',s:['한서대'],x:2,r:6,g:'충남'},bu:{n:'백석대학교',s:['백석대'],x:3,r:6,g:'충남'},koreatech:{n:'한국기술교육대학교',s:['한기대'],x:4,r:6,g:'충남'},cbnu:{n:'충북대학교',s:['충북대'],x:5,r:6,g:'충북'},
+cnu:{n:'충남대학교',s:['충남대'],x:3.5,r:7,g:'대전'},hanbat:{n:'국립한밭대학교',s:['한밭대'],x:4.5,r:7,g:'대전'},handong:{n:'한동대학교',s:['한동대'],x:6.5,r:7,g:'경북'},
+jbnu:{n:'전북대학교',s:['전북대'],x:3,r:8,g:'전북'},hnu:{n:'한남대학교',s:['한남대'],x:4,r:8,g:'대전'},dju:{n:'대전대학교',s:['대전대'],x:5,r:8,g:'대전'},knu:{n:'경북대학교',s:['경북대'],x:6,r:8,g:'대구'},
+jnu:{n:'전남대학교',s:['전남대'],x:3.5,r:9,g:'광주'},scnu:{n:'국립순천대학교',s:['순천대'],x:4.5,r:9,g:'전남'},silla:{n:'신라대학교',s:['신라대'],x:5.5,r:9,g:'부산'},unist:{n:'울산과학기술원(UNIST)',s:['UNIST'],x:6.5,r:9,g:'울산'},
+mokpo:{n:'국립목포대학교',s:['목포대'],x:4,r:10,g:'전남'},donga:{n:'동아대학교',s:['동아대'],x:5,r:10,g:'부산'},deu:{n:'동의대학교',s:['동의대'],x:6,r:10,g:'부산'},
+gnu:{n:'경상국립대학교',s:['경상','국립대'],x:4.5,r:11,g:'경남'},ks:{n:'경성대학교',s:['경성대'],x:5.5,r:11,g:'부산'},pknu:{n:'국립부경대학교',s:['부경대'],x:6.5,r:11,g:'부산'},
+ajou:{n:'아주대학교',s:['아주대'],x:4.5,r:5,g:'경기'},yongin:{n:'용인대학교',s:['용인대'],x:6,r:4,g:'경기'},semyung:{n:'세명대학교',s:['세명대'],x:6.5,r:5,g:'충북'},inje:{n:'인제대학교',s:['인제대'],x:5,r:12,g:'경남'},
+kmou:{n:'국립한국해양대학교',s:['한국','해양대'],x:6,r:12,g:'부산'}};
+// 시도 이름표: [이름, 선이 닿는 대학, 방향]
+const REG=[['인천','inu','L'],['경기','tukorea','L'],['충남','hanseo','L'],['대전','cnu','L'],['전북','jbnu','L'],['광주','jnu','L'],['전남','mokpo','L'],['경남','gnu','L'],
+['강원','kangwon','R'],['서울','hufs','R'],['충북','ut','R'],['경북','handong','R'],['대구','knu','R'],['울산','unist','R'],['부산','pknu','R']];
+const IG=c=>['인스타그램','https://www.instagram.com/p/'+c+'/'];
+const FM=u=>['에펨코리아 재게시',u];
+const ST=['스페셜타임스','https://www.specialtimes.co.kr/news/articleView.html?idxno=497330'],SM=['신문고뉴스','https://www.shinmoongo.net/183541'],N1=['뉴스1','https://www.news1.kr/local/busan-gyeongnam/6384525'],FN=['파이낸셜뉴스','https://www.fnnews.com/news/202612112242196609'],SG=['세계일보','https://www.segye.com/newsView/20261211507345'],NT=['네이트 뉴스','https://m.news.nate.com/view/20261211n29785'],HK=['한국경제','https://www.hankyung.com/article/2026121151181'],JK=['재경일보','https://news.jkn.co.kr/post/1159099'],NP=['뉴스핌','https://www.newspim.com/news/view/20261211001074'];
+// [대학, 발표 주체, 구분(0~5), 문서 종류, 발표일, 제목, 요지, 링크들]
+const S=[
+[['gachon'],'총학생회',0,'촉구문','','','',[IG('Dgy_fbshkQJ')],'2026-12-11 14:36',0],
+[['mtu'],'총학생회, 중앙감사위원회',0,'시국선언문','','','',[IG('Dgzw5OOJ8zn')],'2026-12-11 21:47',0],
+[['konkuk'],'기계항공공학부 학생회장단',2,'','','','',[FM('https://www.fmkorea.com/index.php?category=1899663&document_srl=10648469112&mid=humor')],'2026-12-11 22:20',1],
+[['knu'],"제55대 '상상' 총학생회, 학생자치기구 대표자",0,'규탄 성명','12.11','횃불을 밝혀라, 동방의 별들아 — 민주주의 뒤에 숨어 행하는 모든 원칙의 파괴를 규탄한다','소추 사유 여섯 가지가 파면을 정당화하기에 부족하다고 반박하고 헌재에 기각을 요구',[IG('DgzfVE5tB-2'),['뉴스1','https://m.news.nate.com/view/20261211n30777']],'2026-12-11 19:14',0],
+[['gnu'],'법과대학 학생회',1,'','','','',[FM('https://www.fmkorea.com/10647929566')],'2026-12-11 19:16',1],
+[['ks'],'총학생회',0,'시국선언문','','','',[IG('DgzJ3U-PTB8')],'2026-12-11 16:06',0],
+[['khu'],'연석중앙운영위원회',0,'성명문','','','',[IG('DgzztfnH0dB')],'2026-12-11 22:12',0],
+[['khu','uos','hufs'],'경희대 정치외교학과, 서울시립대 국제관계학과, 한국외대 정치외교학과 학생회',5,'공동 시국선언문','','','',[IG('DgzpRifEsgC')],'2026-12-11 20:41',0],
+[['ku'],'총학생회 중앙비상대책위원회',0,'촉구문','12.11','균형의 무게추를 수호해야 할 이들에게','국회의 신중함과 절제 부족을 규탄하되, 헌재에는 특정 결과를 요구하지 않고 독립적 판단을 촉구',[IG('Dgx9CaUSO6F'),SG],'2026-12-11 04:55',0],
+[['ku'],'정경대학 학생회',1,'성명문','','','',[IG('DgyxcHWojN4'),ST],'2026-12-11 12:33',0],
+[['ku'],'사학과 26학번 재학생 1인(실명)',4,'대자보','12.10','헌법은 찢지 마세요','',[SM],'2026-12-10 23:00',2],
+[['ku'],'경영학과 22학번 재학생 1인(실명)',4,'대자보','12.11','반성문','',[SM],'2026-12-11 12:00',2],
+[['ku'],'사학과 24학번 재학생 1인(실명)',4,'대자보','12.11','','',[SM],'2026-12-11 12:00',2],
+[['mokpo'],'총학생회',0,'시국선언문','','','',[IG('DgzaNALtK5B')],'2026-12-11 18:29',0],
+[['pknu'],'총학생회, 중앙운영위원회',0,'시국선언문','12.11','','',[IG('DgzBk_XTWbJ'),N1],'2026-12-11 14:54',0],
+[['scnu'],'총학생회',0,'시국선언문','','','',[IG('Dgzggt6T0ZN')],'2026-12-11 19:24',0],
+[['ut'],'총학생회',0,'시국선언문','','','',[IG('DgzIbmZMDC8')],'2026-12-11 15:54',0],
+[['kmou'],'제38대 총학생회',0,'시국선언문','12.11','헌정질서의 근간을 되묻는다','탄핵소추안에 찬성한 의원 169명에게 소추의 헌법적 근거와 정당성을 물음',[IG('DgzEgd6RgQ1'),N1],'2026-12-11 15:19',0],
+[['hanbat'],"제43대 '개화' 총학생회",0,'시국선언문','12.11','','',[IG('DgzPaMyC6Qp'),FN],'2026-12-11 16:55',0],
+[['dku'],'죽전, 천안 총학생회장단',0,'공동 시국선언문','','','',[IG('DgzvNi8KTa6')],'2026-12-11 21:33',0],
+[['dku'],'사회과학대학 운영위원회',1,'','','','',[FM('https://m.fmkorea.com/best/10647788315')],'2026-12-11 18:22',1],
+[['dju'],"제39대 '해랑' 총학생회",0,'규탄문','12.11','','다수 의석이 헌법적 한계를 넘는 면죄부가 될 수 없다는 취지',[IG('Dgy6cuFTr6a'),ST],'2026-12-11 13:52',0],
+[['donga'],'제59대 총학생회',0,'규탄문','12.11','','범여권의 탄핵소추권 남용과 그에 따른 사법행정 차질, 재판 지연 피해를 비판',[IG('DgydJJUgrWg'),N1],'2026-12-11 09:35',0],
+[['deu'],'총학생회 중앙운영위원회',0,'시국선언문','','','',[IG('DgzLu2qINch')],'2026-12-11 16:23',0],
+[['mju'],'자연캠퍼스 중앙운영위원회',0,'시국선언문','','','',[IG('DgzyZXEAmGt')],'2026-12-11 22:00',0],
+[['mju'],'명지대학교 학생 일동',3,'시국선언문','12.11','','국회, 정치권, 헌재에 세 가지를 요구: 탄핵소추권의 무게 직시, 사법부 독립 존중, 정치적 압력 배제',[['독립신문','https://www.ainews1.co.kr/news/articleView.html?idxno=39710']],'2026-12-11 12:00',2],
+[['bu'],"제31대 '백화' 총학생회",0,'','','','',[FM('https://www.fmkorea.com/10648655151')],'2026-12-11 23:28',1],
+[['skuniv'],'중앙운영위원회',0,'시국선언문','','','',[IG('DgzGYR4PZyJ')],'2026-12-11 15:36',0],
+[['snu'],"역사학부 제4대 학생회 '사이'",2,'규탄문','12.11','정치의 이름으로 사법부를 흔들지 말라','발의 이튿날 가결된 과정에 숙의가 없었다고 비판',[IG('Dgy7mwMp5lz'),['네이트 뉴스','https://m.news.nate.com/view/20261211n29127']],'2026-12-11 14:02',0],
+[['uos'],'총학생회',0,'시국선언문','','','',[IG('Dgzy51ehTv_')],'2026-12-11 22:05',0],
+[['stu'],"제43대 '온' 총학생회",0,'시국선언문','','','',[IG('DgzOdnCpq7p'),NP],'2026-12-11 16:46',0],
+[['skku'],'성균관대 학생들',3,'성명','','칼은 저울을 대신할 수 없다','판결에 대한 불만으로 법관을 끌어내릴 수 없다는 취지',[ST],'2026-12-11 12:00',2],
+[['silla'],'총학생회',0,'시국선언문','','','',[IG('DgzVm0UzmKS')],'2026-12-11 17:49',0],
+[['silla'],'사범대학 학생회',1,'','','','',[FM('https://www.fmkorea.com/10647949848')],'2026-12-11 19:25',1],
+[['yonsei'],"재학생 단체 '자유연세'",3,'시국선언문','12.11','대한민국의 사법부는 한 사람의 왕좌를 지키기 위해 존재하지 않는다','다수 의석이 헌법 위에 설 수 없다고 주장하고 헌재에 외압 없는 심판을 촉구',[SG],'2026-12-11 12:00',2],
+[['yonsei'],'신소재공학과 25학번 일동',3,'성명','','','오늘의 다수가 내일의 소수가 될 수 있다며 여당을 비판',[['SBS','https://news.sbs.co.kr/news/endPage.do?news_id=N1008888737']],'2026-12-11 12:00',2],
+[['yonsei'],'경제학부 재학생(실명)',4,'성명문','12.11','','',[NT],'2026-12-11 12:00',2],
+[['unist'],'학부 총학생회 중앙비상대책위원회',0,'입장문','','','사법부를 길들이는 정치는 개혁이 될 수 없다는 취지',[IG('DgytkFmzCLt'),JK],'2026-12-11 11:59',0],
+[['ewha'],'이화여대 학생 일동',3,'','','','',[HK],'2026-12-11 12:00',2],
+[['inu','inha'],'인천대, 인하대 연합 시국선언 참여 학생 일동',5,'선언문, 집회 안내','','','',[FM('https://www.fmkorea.com/best/10647723529'),['파이낸셜뉴스','https://www.fnnews.com/news/202612111938254931']],'2026-12-11 17:58',1],
+[['jnu'],'중앙운영위원회',0,'성명문','12.11','','공론화와 숙의를 생략한 탄핵 강행을 규탄하고 헌재의 공정한 판결을 촉구',[IG('DgzdL-YxJbM'),NT],'2026-12-11 18:55',0],
+[['jnu'],'사회과학대학 행정학과 학생회',2,'시국선언문','12.11','','판결 내용에 대한 정치적 이견만으로 법관 탄핵을 정당화할 수 없다고 주장',[['한국경제','https://www.hankyung.com/article/202612114796H'],['아주경제','https://www.ajunews.com/view/20261211181649702']],'2026-12-11 12:00',2],
+[['jbnu'],'제59대 중앙운영위원회',0,'시국선언문','','','소추 사유가 파면을 정당화할 만큼 중대한 위반인지 의문을 제기',[IG('Dgy65KYR0Qu'),HK],'2026-12-11 13:55',0],
+[['jbnu'],'총동아리연합회',0,'시국선언문','','','',[IG('DgzPWrjTdD9')],'2026-12-11 16:54',0],
+[['cau'],'다빈치캠퍼스 중앙운영위원회',0,'성명문','','','',[IG('DgzyS4NIF5q')],'2026-12-11 22:00',0],
+[['cau'],'대법원장 탄핵소추를 규탄하는 중앙대학교 학생 일동',3,'시국선언문','12.11','','국회에 탄핵소추의 구체적 근거를 밝히라고 요구',[NP],'2026-12-11 12:00',2],
+[['cau'],'서울캠퍼스 철학과 26학번 4명(실명)',4,'공동 성명','12.11','사상 초유의 대법원장 탄핵소추안 가결, 범여권의 반(反)민주적 횡포를 강력히 규탄한다','삼권분립과 헌정 질서의 문제로 보고 국회의 권한 행사를 비판',[['더퍼블릭','https://www.thepublic.kr/news/articleView.html?idxno=331141'],SM],'2026-12-11 12:00',2],
+[['cau'],'창의ICT공과대학 융합공학부 학생들',3,'성명','','','',[JK],'2026-12-11 12:00',2],
+[['cnu','cbnu'],'충남대 제57대 총학생회 비상대책위원회, 충북대 제58대 총학생회',5,'공동 시국선언문','12.11','','판결을 이유로 한 탄핵을 보복 탄핵으로 규정하고 중단과 사죄를 요구',[IG('DgzhgMxTI26'),FN],'2026-12-11 19:33',0],
+[['cbnu'],'충북대 학생 일동',3,'','','','헌법은 어느 정당의 소유물도 아니라는 취지',[ST],'2026-12-11 12:00',2],
+[['tukorea'],'총학생회',0,'시국선언문','','','',[IG('DgzUBXiJ3BA')],'2026-12-11 17:35',0],
+[['koreatech'],'총학생회',0,'입장문','','','',[IG('DgzjfhYv0lX')],'2026-12-11 19:50',0],
+[['hufs'],'양캠퍼스 총학생회 중앙운영위원회',0,'성명문','','','',[IG('Dgz7mEKoW49')],'2026-12-11 23:21',0],
+[['hufs'],'한국외대 학생 일동',3,'','','','탄핵소추권 남용 중단을 요구',[ST],'2026-12-11 12:00',2],
+[['kau'],'총학생회',0,'시국선언문','','','',[IG('DgzUghjoAlZ')],'2026-12-11 17:39',0],
+[['hnu'],'총학생회',0,'시국선언문','12.11','','',[IG('DgzIZvgp9IM'),FN],'2026-12-11 15:54',0],
+[['handong'],'총학생회 중앙운영위원회',0,'시국선언문','','','',[IG('Dgzzq-BEyR5')],'2026-12-11 22:12',0],
+[['hanseo'],'총학생회장',0,'성명문','','','',[IG('DgzU5iMsaFW')],'2026-12-11 17:43',0],
+[['hyu'],'서울캠퍼스 중앙운영위원회',0,'시국선언문','','','',[IG('Dgz1RUBzzD_')],'2026-12-11 22:26',0],
+[['hyu'],'제17대 정책과학대학 학생회',1,'규탄문','12.10','헌정사 최초 대법원장 탄핵 사태, 公明政大의 이름으로 규탄한다','대법원장 탄핵 시도를 사법권 침해로 규정하고 찬성 의원들의 대국민 사과를 요구',[IG('Dgxaf7ivX2t'),['아주경제','https://www.ajunews.com/view/20261211074855686']],'2026-12-10 23:53',0],
+[['hyu'],'경제금융대학 운영위원회',1,'성명문','','','',[IG('Dgy0geoCasX')],'2026-12-11 13:00',0],
+[['erica'],'총학생회, 중앙운영위원회',0,'성명문','','','',[IG('DgzlP2MzG9t')],'2026-12-11 20:06',0],
+[['skku'],'총학생회 연석중앙운영위원회',0,'규탄문','','','',[FM('https://www.fmkorea.com/best/10648692578')],'2026-12-11 23:45',1],
+[['semyung'],'총학생회',0,'시국선언문','','','',[FM('https://www.fmkorea.com/best/10648699467')],'2026-12-11 23:47',1],
+[['ajou'],'제45대 총학생회',0,'호소문','','','',[IG('Dgz9wb_KHKS')],'2026-12-11 23:40',0],
+[['yongin'],"제40대 '이룸' 총학생회",0,'시국선언문','','','',[IG('DgzrVhXzYhR')],'2026-12-11 20:59',0],
+[['inje'],"제43대 '정진' 총학생회",0,'시국선언문','','','',[IG('Dgz1kGsTT1g')],'2026-12-11 22:28',0],
+[['ut'],'철도경영물류학과 25학번 재학생 1인(실명)',4,'시국선언문','','무치지치(無恥之恥), 권력은 헌법 앞에 부끄럽지 않은가','국회에 탄핵의 정당성과 필요성을 국민 앞에 설명하라고 촉구',[['아시아경제','https://view.asiae.co.kr/article/2026121114160160980']],'2026-12-11 12:00',2],
+[['ewha'],'익명의 이화여대인(익명 1인)',4,'대자보','','','어떤 정치적 명분도 삼권분립과 사법부 독립을 훼손하는 근거가 될 수 없다며 헌정 질서의 문제로 규정',[['연합뉴스(서플 전재)','https://supple.kr/news/cmxinorab3qpxvrxhn011jygp'],['데일리굿뉴스','https://www.goodnews1.com/news/articleView.html?idxno=467343']],'2026-12-11 12:00',2],
+[['sogang'],'인문학기반자유전공학부 재학생(실명)',4,'규탄 성명','','','',[['아시아경제','https://view.asiae.co.kr/article/2026121114160160980'],['시사저널','https://www.sisajournal.com/news/articleView.html?idxno=397308']],'2026-12-11 12:00',2],
+[['ajou'],'경제정치사회융합학부 재학생(실명)',4,'규탄 성명','','','',[['아시아경제','https://view.asiae.co.kr/article/2026121114160160980'],['시사저널','https://www.sisajournal.com/news/articleView.html?idxno=397308']],'2026-12-11 12:00',2],
+[['snue'],"학생회(보도 표기 '서울교대 학생회')",0,'시국선언문','','','정치적 갈등을 풀겠다는 이유로 사법 시스템의 뿌리까지 흔드는 것이 정당한지 물음',[['노컷뉴스','https://nocutnews.co.kr/news/6620714']],'2026-12-11 12:00',2],
+[['hyu'],'경영학부 25학번 재학생 1인',4,'입장문','','','삼권분립이 현실에서 무너졌다며 공정한 사법 시스템을 지키자는 요구라고 밝힘',[['노컷뉴스','https://nocutnews.co.kr/news/6620714']],'2026-12-11 12:00',2],
+[['kmu'],'미디어 전공 19학번 재학생 명의',4,'선언문','','','탄핵소추안 가결을 다수결에 의한 폭거로 규정하고 임기 만료를 앞둔 대법원장을 탄핵하는 의도를 물음',[['노컷뉴스','https://nocutnews.co.kr/news/6620714']],'2026-12-11 12:00',2],
+[['khu'],'정치외교학과 22학번 재학생 1인',4,'','','','탄핵 가결로 삼권분립이 사실상 사망 선고를 받았다고 주장',[['시선뉴스','http://www.sisunnews.co.kr/news/articleView.html?idxno=251498']],'2026-12-11 12:00',2],
+[['cuk'],'국사학과 23학번 재학생 1인',4,'시국선언문','12.10','','대법원장의 처신에 대한 책임 추궁은 필요하지만 다수결로 밀어붙인 탄핵으로 이어져서는 안 된다고 주장',[['시선뉴스','http://www.sisunnews.co.kr/news/articleView.html?idxno=251498']],'2026-12-10 23:00',2],
+[['kangwon'],'춘천캠퍼스 비상대책위원회',0,'시국선언문','','','',[IG('Dg0N0C7o_06')],'2026-12-12 02:00',0],
+[['kangwon'],'삼척캠퍼스 총학생회',0,'시국선언문','','','',[IG('Dg0ZREsH4-6')],'2026-12-12 03:40',0],
+[['kangwon'],'강릉캠퍼스 총학생회',0,'시국선언문','','','',[IG('Dgz_2k0BGMq')],'2026-12-11 23:58',0],
+[['kangwon'],'원주캠퍼스 총학생회',0,'시국선언문','','','',[IG('Dg0CAH5Snnx')],'2026-12-12 00:17',0]
+];
+
+const FULL=[["강원대학교",["강원대"],8.5,5,"강원"],["한림대학교",["한림대"],9.0,4,"강원"],["춘천교육대학교",["춘천교대"],9.0,6,"강원"],["강릉원주대학교",["강릉","원주대"],10.0,6,"강원"],["가톨릭관동대학교",["가톨릭","관동대"],10.5,7,"강원"],["상지대학교",["상지대"],9.5,7,"강원"],["한라대학교",["한라대"],8.5,7,"강원"],["경동대학교",["경동대"],9.5,5,"강원"],["대전가톨릭대학교",["대전","가톨릭대"],5.0,12,"세종"],["국립목포대학교",["목포대"],1.0,20,"전남"],["국립순천대학교",["순천대"],2.0,20,"전남"],["국립목포해양대학교",["목포","해양대"],0.5,21,"전남"],["동신대학교",["동신대"],1.0,18,"전남"],["초당대학교",["초당대"],0.5,19,"전남"],["세한대학교",["세한대"],1.0,22,"전남"],["목포가톨릭대학교",["목포","가톨릭대"],1.5,21,"전남"],["한국에너지공과대학교",["한국","에너지공대"],1.5,19,"전남"],["광주가톨릭대학교",["광주","가톨릭대"],2.0,18,"전남"],["충북대학교",["충북대"],6.0,12,"충북"],["청주대학교",["청주대"],7.0,12,"충북"],["서원대학교",["서원대"],6.5,13,"충북"],["청주교육대학교",["청주교대"],7.5,13,"충북"],["한국교원대학교",["교원대"],5.5,11,"충북"],["국립한국교통대학교",["한국","교통대"],7.5,11,"충북"],["세명대학교",["세명대"],8.5,11,"충북"],["극동대학교",["극동대"],6.5,11,"충북"],["중원대학교",["중원대"],8.0,12,"충북"],["유원대학교",["유원대"],8.5,13,"충북"],["가톨릭꽃동네대학교",["꽃동네대"],5.5,13,"충북"],["서울대학교",["서울대"],3.0,8,"서울"],["연세대학교",["연세대"],3.0,4,"서울"],["고려대학교",["고려대"],6.5,5,"서울"],["서강대학교",["서강대"],3.0,6,"서울"],["성균관대학교",["성균관대"],4.0,4,"서울"],["한양대학교",["한양대"],6.0,6,"서울"],["중앙대학교",["중앙대"],3.5,7,"서울"],["경희대학교",["경희대"],7.0,4,"서울"],["한국외국어대학교",["한국외대"],8.0,4,"서울"],["서울시립대학교",["서울","시립대"],7.5,5,"서울"],["건국대학교",["건국대"],6.5,7,"서울"],["동국대학교",["동국대"],5.0,6,"서울"],["홍익대학교",["홍익대"],2.5,5,"서울"],["국민대학교",["국민대"],4.5,3,"서울"],["숭실대학교",["숭실대"],4.0,8,"서울"],["세종대학교",["세종대"],7.0,6,"서울"],["광운대학교",["광운대"],6.0,2,"서울"],["명지대학교",["명지대"],2.0,4,"서울"],["상명대학교",["상명대"],3.5,3,"서울"],["서울과학기술대학교",["서울","과기대"],7.0,2,"서울"],["서울교육대학교",["서울교대"],5.5,7,"서울"],["한국체육대학교",["한국체대"],7.5,7,"서울"],["한국예술종합학교",["한예종"],7.5,3,"서울"],["이화여자대학교",["이화여대"],3.5,5,"서울"],["숙명여자대학교",["숙명여대"],4.5,7,"서울"],["성신여자대학교",["성신여대"],6.0,4,"서울"],["덕성여자대학교",["덕성여대"],5.0,2,"서울"],["동덕여자대학교",["동덕여대"],6.5,3,"서울"],["서울여자대학교",["서울여대"],8.5,3,"서울"],["삼육대학교",["삼육대"],8.0,2,"서울"],["서경대학교",["서경대"],5.5,3,"서울"],["한성대학교",["한성대"],5.0,4,"서울"],["성공회대학교",["성공회대"],2.0,8,"서울"],["총신대학교",["총신대"],5.0,8,"서울"],["장로회신학대학교",["장신대"],8.0,6,"서울"],["감리교신학대학교",["감신대"],4.5,5,"서울"],["서울기독대학교",["서울","기독대"],2.5,3,"서울"],["한국성서대학교",["한국","성서대"],7.5,1,"서울"],["추계예술대학교",["추계","예술대"],4.0,6,"서울"],["한국방송통신대학교",["방송","통신대"],5.5,5,"서울"],["서울한영대학교",["서울","한영대"],2.5,7,"서울"],["강서대학교",["강서대"],2.0,6,"서울"],["가천대학교",["가천대"],8.0,8,"경기"],["단국대학교",["단국대"],8.5,9,"경기"],["아주대학교",["아주대"],6.5,9,"경기"],["경기대학교",["경기대"],5.5,9,"경기"],["한국항공대학교",["한국","항공대"],6.0,8,"경기"],["한국공학대학교",["한국","공학대"],0.0,10,"경기"],["한양대학교 ERICA",["한양대","ERICA"],2.0,10,"경기"],["서울신학대학교",["서울","신학대"],0.5,9,"경기"],["가톨릭대학교",["가톨릭대"],1.5,9,"경기"],["강남대학교",["강남대"],9.0,10,"경기"],["용인대학교",["용인대"],10.0,10,"경기"],["수원대학교",["수원대"],5.0,10,"경기"],["협성대학교",["협성대"],3.0,10,"경기"],["한신대학교",["한신대"],6.0,10,"경기"],["한세대학교",["한세대"],4.5,9,"경기"],["안양대학교",["안양대"],2.5,9,"경기"],["성결대학교",["성결대"],3.5,9,"경기"],["평택대학교",["평택대"],8.0,10,"경기"],["한경국립대학교",["한경대"],11.0,10,"경기"],["대진대학교",["대진대"],9.0,8,"경기"],["차의과학대학교",["차의","과학대"],10.0,8,"경기"],["신한대학교",["신한대"],7.0,8,"경기"],["서울장신대학교",["서울","장신대"],10.5,9,"경기"],["루터대학교",["루터대"],7.0,10,"경기"],["칼빈대학교",["칼빈대"],7.5,9,"경기"],["을지대학교",["을지대"],9.5,9,"경기"],["아세아연합신학대학교",["아신대"],11.0,8,"경기"],["수원가톨릭대학교",["수원","가톨릭대"],4.0,10,"경기"],["화성의과학대학교",["화성의","과학대"],1.0,10,"경기"],["인하대학교",["인하대"],1.0,6,"인천"],["인천대학교",["인천대"],1.5,7,"인천"],["경인교육대학교",["경인교대"],1.5,5,"인천"],["인천가톨릭대학교",["인천","가톨릭대"],0.5,5,"인천"],["충남대학교",["충남대"],4.5,15,"대전"],["국립한밭대학교",["한밭대"],4.0,16,"대전"],["한남대학교",["한남대"],5.5,15,"대전"],["대전대학교",["대전대"],6.5,15,"대전"],["한국과학기술원(KAIST)",["KAIST"],5.0,14,"대전"],["배재대학교",["배재대"],5.0,16,"대전"],["목원대학교",["목원대"],4.5,17,"대전"],["우송대학교",["우송대"],6.0,16,"대전"],["한국침례신학대학교",["침신대"],4.0,14,"대전"],["대전신학대학교",["대전","신학대"],6.0,14,"대전"],["울산과학기술원(UNIST)",["UNIST"],11.5,15,"울산"],["울산대학교",["울산대"],11.0,16,"울산"],["경상국립대학교",["경상대"],4.5,21,"경남"],["국립창원대학교",["창원대"],5.5,17,"경남"],["경남대학교",["경남대"],5.5,19,"경남"],["인제대학교",["인제대"],6.5,19,"경남"],["영산대학교",["영산대"],6.5,17,"경남"],["진주교육대학교",["진주교대"],5.0,20,"경남"],["가야대학교",["가야대"],6.0,20,"경남"],["창신대학교",["창신대"],5.0,18,"경남"],["부산장신대학교",["부산","장신대"],6.0,18,"경남"],["한동대학교",["한동대"],11.5,11,"경북"],["포항공과대학교(POSTECH)",["POSTECH"],11.5,13,"경북"],["영남대학교",["영남대"],9.5,15,"경북"],["대구대학교",["대구대"],10.5,13,"경북"],["대구가톨릭대학교",["대구","가톨릭대"],10.0,12,"경북"],["경일대학교",["경일대"],10.0,14,"경북"],["대구한의대학교",["대구","한의대"],10.0,16,"경북"],["국립금오공과대학교",["금오공대"],9.5,13,"경북"],["경운대학교",["경운대"],9.0,12,"경북"],["국립경국대학교",["경국대"],10.5,11,"경북"],["동국대학교 WISE",["동국대","WISE"],11.0,14,"경북"],["위덕대학교",["위덕대"],11.0,12,"경북"],["신경주대학교",["신경주대"],10.5,15,"경북"],["동양대학교",["동양대"],9.5,11,"경북"],["김천대학교",["김천대"],8.0,16,"경북"],["대신대학교",["대신대"],9.0,16,"경북"],["영남신학대학교",["영남","신학대"],9.0,14,"경북"],["대구예술대학교",["대구","예술대"],8.5,15,"경북"],["부산대학교",["부산대"],9.5,17,"부산"],["국립부경대학교",["부경대"],10.0,18,"부산"],["국립한국해양대학교",["한국","해양대"],8.5,19,"부산"],["경성대학교",["경성대"],9.0,18,"부산"],["동아대학교",["동아대"],7.0,20,"부산"],["동의대학교",["동의대"],8.0,18,"부산"],["신라대학교",["신라대"],7.0,18,"부산"],["동서대학교",["동서대"],7.5,19,"부산"],["부산외국어대학교",["부산외대"],8.5,17,"부산"],["부산교육대학교",["부산교대"],7.5,17,"부산"],["고신대학교",["고신대"],8.0,20,"부산"],["동명대학교",["동명대"],9.5,19,"부산"],["부산가톨릭대학교",["부산","가톨릭대"],10.5,17,"부산"],["전북대학교",["전북대"],2.0,16,"전북"],["전주대학교",["전주대"],1.5,17,"전북"],["원광대학교",["원광대"],3.0,14,"전북"],["국립군산대학교",["군산대"],1.0,16,"전북"],["우석대학교",["우석대"],2.5,15,"전북"],["전주교육대학교",["전주교대"],2.5,17,"전북"],["호원대학교",["호원대"],1.5,15,"전북"],["예수대학교",["예수대"],3.0,16,"전북"],["한일장신대학교",["한일","장신대"],3.5,15,"전북"],["예원예술대학교",["예원","예술대"],3.5,17,"전북"],["경북대학교",["경북대"],8.0,14,"대구"],["계명대학교",["계명대"],7.0,14,"대구"],["대구교육대학교",["대구교대"],7.5,15,"대구"],["대구경북과학기술원(DGIST)",["DGIST"],7.0,16,"대구"],["백석대학교",["백석대"],4.5,11,"충남"],["한국기술교육대학교",["한기대"],4.0,12,"충남"],["한서대학교",["한서대"],0.5,11,"충남"],["호서대학교",["호서대"],2.0,12,"충남"],["순천향대학교",["순천향대"],1.5,11,"충남"],["선문대학교",["선문대"],2.5,11,"충남"],["남서울대학교",["남서울대"],3.5,11,"충남"],["나사렛대학교",["나사렛대"],3.0,12,"충남"],["국립공주대학교",["공주대"],2.5,13,"충남"],["공주교육대학교",["공주교대"],1.5,13,"충남"],["건양대학교",["건양대"],2.0,14,"충남"],["중부대학교",["중부대"],4.5,13,"충남"],["청운대학교",["청운대"],1.0,12,"충남"],["한국전통문화대학교",["전통","문화대"],1.0,14,"충남"],["금강대학교",["금강대"],3.5,13,"충남"],["전남대학교",["전남대"],3.5,19,"광주"],["조선대학교",["조선대"],4.0,20,"광주"],["호남대학교",["호남대"],2.0,22,"광주"],["광주대학교",["광주대"],3.5,21,"광주"],["광주교육대학교",["광주교대"],4.5,19,"광주"],["광주과학기술원(GIST)",["GIST"],3.0,18,"광주"],["광주여자대학교",["광주여대"],2.5,21,"광주"],["남부대학교",["남부대"],2.5,19,"광주"],["송원대학교",["송원대"],3.0,22,"광주"],["광신대학교",["광신대"],4.0,18,"광주"],["호남신학대학교",["호남","신학대"],3.0,20,"광주"],["제주대학교",["제주대"],1.0,24,"제주"],["제주국제대학교",["제주","국제대"],2.0,24,"제주"]];
+const REGF=[["울산",114,"R"],["제주",196,"L"],["인천",100,"L"],["강원",3,"R"],["전남",9,"L"],["경남",116,"R"],["전북",159,"L"],["광주",193,"R"],["부산",144,"R"],["충남",182,"L"],["경북",126,"R"],["경기",93,"R"],["서울",46,"L"]],MISS=["세종", "대구", "대전", "충북"];
+const NS='http://www.w3.org/2000/svg',R=40,RI=R*0.6,DX=Math.sqrt(3)*R,DY=1.5*R,PL=126,PT=48;
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const XY=(cx,cy,deg,r)=>{const a=deg*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+const P=(cx,cy,deg,r)=>XY(cx,cy,deg,r).map(v=>v.toFixed(1)).join(',');
+const hexPts=(cx,cy,r)=>[0,1,2,3,4,5].map(i=>P(cx,cy,-90+60*i,r)).join(' ');
+const wedgeD=(cx,cy,i,ro,ri)=>{const a=-90+60*i;return `M${P(cx,cy,a,ro)}L${P(cx,cy,a+60,ro)}L${P(cx,cy,a+60,ri)}L${P(cx,cy,a,ri)}Z`};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+S.forEach(s=>{s[10]=Date.parse(s[8].replace(' ','T')+':00+09:00')});
+for(const k in U){U[k].list=[];U[k].cnt=[0,0,0,0,0,0];U[k].vis=[]}
+S.forEach(s=>s[0].forEach(k=>{U[k].list.push(s);U[k].cnt[s[2]]++}));
+const TMIN=Date.parse('2026-12-10T18:00:00+09:00'),TMAX=Date.parse('2026-12-12T12:00:00+09:00');
+let T=TMAX,playing=null;
+const byName={};for(const k in U)byName[U[k].n]=k;
+// 두 가지 지도: 선언을 낸 대학만(손으로 배치) / 전체 대학(시도별 자동 배치)
+const MAPS={
+ some:{nodes:Object.keys(U).map(k=>({id:k,n:U[k].n,s:U[k].s,x:U[k].x,r:U[k].r,g:U[k].g,d:U[k]})),
+       regs:REG.map(([name,key,side])=>[name,key,side]),inside:[]},
+ all:{nodes:FULL.map((f,i)=>{const k=byName[f[0]];return {id:k||('f'+i),n:f[0],s:f[1],x:f[2],r:f[3],g:f[4],d:k?U[k]:null}}),
+      regs:REGF.map(([name,idx,side])=>[name,null,side,idx]),inside:MISS}};
+MAPS.all.regs.forEach(a=>{a[1]=MAPS.all.nodes[a[3]].id});
+
+const svg=document.getElementById('map'),tip=document.getElementById('tip'),box=document.getElementById('mapBox');
+const NB=[[-1,.5],[0,1],[1,.5],[1,-.5],[0,-1],[-1,-.5]];
+let mode='all',selId='cau',filter=-1,cur={},selRing=null;
+
+let G=null;
+const shown=n=>mode==='all'||!n.el.classList.contains('gone');
+// 굵은 시도 테두리와 시도 이름표. 모아 보기에서는 지금 보이는 육각형만으로 다시 그린다.
+function frame(){
+  const {gBorder,gLab,at,M}=G;gBorder.textContent='';gLab.textContent='';
+  M.nodes.forEach(n=>{if(!shown(n))return;NB.forEach((dd,i)=>{const nb=at[(n.r+dd[0])+'|'+(n.x+dd[1])];
+    if(!nb||!shown(nb)||nb.g!==n.g){const a=XY(n.cx,n.cy,-90+60*i,R),b=XY(n.cx,n.cy,-30+60*i,R);
+      el('line',{class:'border',x1:a[0].toFixed(1),y1:a[1].toFixed(1),x2:b[0].toFixed(1),y2:b[1].toFixed(1)},gBorder)}})});
+  M.regs.forEach(([name,id,side])=>{
+    let u=cur[id];const s=side==='L'?-1:1;
+    if(mode==='some'){const vis=M.nodes.filter(n=>n.g===name&&shown(n));if(!vis.length)return;
+      const edge=vis.filter(n=>!M.nodes.some(o=>shown(o)&&o.r===n.r&&(o.x-n.x)*s>0));
+      if(!edge.includes(u)){if(!edge.length)return;u=edge[0]}}
+    const y=u.cy,x0=u.cx+s*(DX/2+4),xe=x0+s*70;
+    el('polyline',{class:'lead',points:`${x0.toFixed(1)},${y} ${xe.toFixed(1)},${y} ${(xe+s*8).toFixed(1)},${y-9}`},gLab);
+    el('text',{class:'region',x:xe-s*1,y:y-6,'text-anchor':side==='L'?'start':'end'},gLab).textContent=name;
+    const rc=regCount(name);el('text',{class:'rnum',x:xe-s*1,y:y+12,'text-anchor':side==='L'?'start':'end'},gLab).textContent=rc[0]+' / '+rc[1];
+  });
+  // 바깥으로 선을 뺄 수 없는 안쪽 시도는 육각형이 만나는 꼭짓점 위에 이름을 적는다
+  M.inside.forEach(name=>{
+    const ns=M.nodes.filter(n=>n.g===name),mx=ns.reduce((a,n)=>a+n.cx,0)/ns.length,my=ns.reduce((a,n)=>a+n.cy,0)/ns.length;
+    let best=null,bd=1e9;
+    ns.forEach(n=>{for(const dy of [R,-R]){const d=Math.hypot(n.cx-mx,n.cy+dy-my);if(d<bd){bd=d;best=[n.cx,n.cy+dy]}}});
+    el('text',{class:'region in',x:best[0],y:best[1]+5,'text-anchor':'middle'},gLab).textContent=name;
+  });
+}
+const SIDO=['서울','인천','경기','강원','충북','충남','세종','대전','전북','광주','전남','대구','경북','울산','부산','경남','제주'];
+const sidoTotal={};FULL.forEach(f=>{sidoTotal[f[4]]=(sidoTotal[f[4]]||0)+1});
+function regCount(g){let a=0;for(const k in U)if(U[k].g===g&&U[k].vis.length)a++;return [a,sidoTotal[g]||0]}
+function draw(){
+  const M=MAPS[mode];svg.textContent='';cur={};
+  const maxX=Math.max(...M.nodes.map(n=>n.x)),maxR=Math.max(...M.nodes.map(n=>n.r));
+  const W=PL*2+maxX*DX,H=PT*2+maxR*DY;
+  svg.setAttribute('viewBox',`0 0 ${W.toFixed(0)} ${H.toFixed(0)}`);
+  svg.classList.toggle('all',mode==='all');
+  const gHex=el('g',{},svg),gBorder=el('g',{},svg),gSel=el('g',{},svg),gLab=el('g',{},svg),at={};
+  M.nodes.forEach(n=>{n.cx=PL+n.x*DX;n.cy=PT+n.r*DY;at[n.r+'|'+n.x]=n;cur[n.id]=n});
+  M.nodes.forEach(n=>{
+    const cx=n.cx,cy=n.cy,d=n.d,total=d?d.list.length:0;
+    const g=el('g',{class:'hex none',tabindex:0,role:'button','aria-label':n.n+(d?', 선언 '+total+'건':', 확인된 선언 없음')},gHex);
+    n.el=g;
+    el('polygon',{class:'core',points:hexPts(cx,cy,R)},g);
+    if(d){n.w=[];n.c=[];const gw=el('g',{class:'wg'},g);for(let i=0;i<6;i++){
+      n.w.push(el('path',{class:'wedge',d:wedgeD(cx,cy,i,R,RI)},gw));
+      const p=XY(cx,cy,-60+60*i,(R+RI)/2*0.9);n.c.push(el('text',{class:'cnt',x:p[0],y:p[1]},gw))}}
+    const t=el('text',{class:'lbl',x:cx,y:cy},g),lh=mode==='all'?12.5:11;
+    n.s.forEach((ln,j)=>{el('tspan',{x:cx,dy:j?lh:(n.s.length>1?-lh/2+3.5:3.5)},t).textContent=ln});
+    el('polygon',{class:'edge',points:hexPts(cx,cy,R),'pointer-events':'all'},g);
+    g.addEventListener('click',()=>select(n.id));
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(n.id)}});
+    g.addEventListener('pointermove',e=>{
+      const parts=d&&d.vis.length?d.cnt.map((c,i)=>c?CATS[i].k+' '+c:'').filter(Boolean).join(', '):'이 시점까지 확인된 선언 없음';
+      tip.innerHTML='<b>'+esc(n.n)+'</b>'+esc(parts);
+      const b=box.getBoundingClientRect();let x=e.clientX-b.left+14,y=e.clientY-b.top+14;
+      if(x+235>b.width)x=e.clientX-b.left-tip.offsetWidth-14;
+      tip.style.left=Math.max(4,x)+'px';tip.style.top=y+'px';tip.style.opacity=1});
+    g.addEventListener('pointerleave',()=>{tip.style.opacity=0});
+  });
+  G={gBorder,gLab,at,M};frame();
+  selRing=el('polygon',{class:'selring'},gSel);
+  if(!cur[selId])selId='cau';
+  paint();
+}
+document.getElementById('tA').textContent=FULL.length;
+
+const lg=document.getElementById('legend');
+CATS.forEach((c,i)=>{
+  const n=Object.values(U).filter(u=>u.list.some(s=>s[2]===i)).length;
+  const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');
+  let m='<svg width="30" height="30" viewBox="-17 -17 34 34" aria-hidden="true">';
+  for(let j=0;j<6;j++)m+=`<path d="${wedgeD(0,0,j,16,7)}" fill="${j===i?`var(--s${i+1})`:'var(--off)'}" stroke="var(--surface)" stroke-width="1"/>`;
+  m+=`<polygon points="${hexPts(0,0,16)}" fill="none" stroke="var(--ink)" stroke-width=".8"/>`;
+  b.innerHTML=m+'</svg><span>'+c.k+'</span><small>'+n+'곳</small>';
+  b.title=c.d;
+  b.addEventListener('click',()=>{filter=filter===i?-1:i;[...lg.children].forEach((x,j)=>x.setAttribute('aria-pressed',j===filter));paint()});
+  lg.appendChild(b);
+});
+const fmtT=ms=>{const d=new Date(ms+9*3600e3);return (d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
+function applyTime(pop){let nu=0;
+  for(const k in U){const u=U[k];u.vis=u.list.filter(s=>s[10]<=T);u.cnt=[0,0,0,0,0,0];u.vis.forEach(s=>u.cnt[s[2]]++);if(u.vis.length)nu++}
+  for(const id in cur){const n=cur[id],d=n.d;if(!d)continue;const on=d.vis.length>0,was=!n.el.classList.contains('none');
+    if(mode==='some'){
+      // 모아 보기: 육각형이 먼저 생기고, 잠시 뒤 조각에 색이 입혀진다
+      const here=!n.el.classList.contains('gone');
+      if(!pop){clearTimeout(n.late);n.el.classList.remove('born','lit')}
+      n.el.classList.toggle('gone',!on);
+      if(on&&!here&&pop){n.el.classList.add('none','born');
+        n.late=setTimeout(()=>{n.el.classList.remove('none','born');n.el.classList.add('lit');setTimeout(()=>n.el.classList.remove('lit'),520)},450)}
+      else if(!n.el.classList.contains('born'))n.el.classList.toggle('none',!on);
+    }else{
+      n.el.classList.toggle('none',!on);
+      if(on&&!was&&pop){n.el.classList.add('pop');setTimeout(()=>n.el.classList.remove('pop'),650)}
+    }
+    for(let i=0;i<6;i++){n.w[i].setAttribute('fill',d.cnt[i]?`var(--s${i+1})`:'var(--off)');n.c[i].textContent=d.cnt[i]>1?d.cnt[i]:''}}
+  document.getElementById('tU').textContent=nu;
+  document.getElementById('tS').textContent=S.filter(s=>s[10]<=T).length;
+  document.getElementById('tLbl').textContent=fmtT(T);
+  tl.value=(T-TMIN)/60000;
+  const d=new Date(T+9*3600e3);dt.value=d.toISOString().slice(0,16);
+  frame();panels()}
+function paint(){for(const id in cur){const n=cur[id];n.el.classList.toggle('dim',filter>=0&&!(n.d&&n.d.cnt[filter]))}
+  const u=cur[selId];selRing.setAttribute('points',shown(u)?hexPts(u.cx,u.cy,R-1.5):'')}
+function select(id){
+  selId=id;const n=cur[id],d=n.d;paint();
+  let mk='<svg width="28" height="28" viewBox="-17 -17 34 34" aria-hidden="true">';
+  for(let j=0;j<6;j++)mk+=`<path d="${wedgeD(0,0,j,16,7)}" fill="${d&&d.cnt[j]?`var(--s${j+1})`:'var(--off)'}" stroke="var(--surface)" stroke-width="1"/>`;
+  mk+=`<polygon points="${hexPts(0,0,16)}" fill="none" stroke="var(--ink)" stroke-width=".8"/></svg>`;
+  document.getElementById('dName').innerHTML=mk+'<span>'+esc(n.n)+'</span>';
+  document.getElementById('dMeta').textContent=n.g+' / '+(d&&d.vis.length?'선언 '+d.vis.length+'건':'이 시점까지 확인된 선언 없음');
+  const order=d?[...d.vis].sort((a,b)=>a[10]-b[10]):[];
+  document.getElementById('dList').innerHTML=order.map(s=>{
+    const meta=[s[3],s[9]===0?fmtT(s[10])+' 게시':s[9]===1?fmtT(s[10])+' 재게시(원문은 그 이전)':fmtT(s[10]).split(' ').slice(0,2).join(' ')+' / 시각 미확인'].filter(Boolean).join(' / ');
+    return '<div class="item"><span class="tag"><i style="background:var(--s'+(s[2]+1)+')"></i>'+CATS[s[2]].k+(meta?' / '+esc(meta):'')+'</span>'
+      +'<h3>'+esc(s[1])+'</h3>'
+      +(s[5]?'<p class="t">「'+esc(s[5])+'」</p>':'')
+      +(s[6]?'<p class="g">'+esc(s[6])+'</p>':'')
+      +'<p class="l">'+s[7].map(l=>'<a href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+'</a>').join('')+'</p></div>'}).join('');
+}
+const tl=document.getElementById('tl'),dt=document.getElementById('dt'),playBtn=document.getElementById('play');
+tl.max=(TMAX-TMIN)/60000;
+const iso=ms=>new Date(ms+9*3600e3).toISOString().slice(0,16);dt.min=iso(TMIN);dt.max=iso(TMAX);
+(()=>{const tk=document.getElementById('ticks');for(let t=TMIN;t<=TMAX;t+=6*3600e3){const d=new Date(t+9*3600e3),h=d.getUTCHours();const s=document.createElement('span');s.style.left=((t-TMIN)/(TMAX-TMIN)*100)+'%';s.textContent=(h===0||t===TMIN?(d.getUTCDate()+'일 '):'')+String(h).padStart(2,'0')+'시';tk.appendChild(s)}})();
+function setT(ms,pop){T=Math.max(TMIN,Math.min(TMAX,ms));applyTime(pop);paint();select(selId)}
+function stop(){if(playing){clearInterval(playing);playing=null}playBtn.textContent='▶ 재생'}
+tl.addEventListener('input',()=>{stop();setT(TMIN+tl.value*60000,false)});
+dt.addEventListener('change',()=>{if(!dt.value)return;stop();setT(Date.parse(dt.value+':00+09:00'),false)});
+playBtn.addEventListener('click',()=>{if(playing){stop();return}
+  if(T>=TMAX)setT(TMIN+4*3600e3,false);
+  playBtn.textContent='❚❚ 멈춤';
+  playing=setInterval(()=>{if(T>=TMAX){stop();return}setT(T+10*60000,true)},90)});
+// ── 왼쪽 표, 기록 목록, 시간축 그래프
+const sidoBox=document.getElementById('sido'),catBox=document.getElementById('cats'),logBox=document.getElementById('log');
+SIDO.forEach(g=>{const d=document.createElement('div');d.className='rw';d.innerHTML='<b>'+g+'</b><i><u></u></i><span></span>';sidoBox.appendChild(d)});
+CATS.forEach((c,i)=>{const d=document.createElement('div');d.className='rw cat';d.style.setProperty('--c','var(--s'+(i+1)+')');d.innerHTML='<b>'+c.k+'</b><i><u></u></i><span></span>';catBox.appendChild(d)});
+const sorted=[...S].sort((a,b)=>b[10]-a[10]);
+const uName=k=>U[k].n.replace('학교','').replace('국립','');
+logBox.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&cur[b.dataset.k])select(b.dataset.k)});
+function panels(){
+  let nr=0;
+  SIDO.forEach((g,i)=>{const [a,tot]=regCount(g),r=sidoBox.children[i];if(a)nr++;r.classList.toggle('zero',!a);
+    r.querySelector('u').style.width=(tot?a/tot*100:0)+'%';r.querySelector('span').innerHTML='<em>'+a+'</em> / '+tot});
+  const now=S.filter(s=>s[10]<=T),cc=[0,0,0,0,0,0];now.forEach(s=>cc[s[2]]++);const mx=Math.max(1,...CATS.map((c,i)=>S.filter(s=>s[2]===i).length));
+  CATS.forEach((c,i)=>{const r=catBox.children[i];r.querySelector('u').style.width=(cc[i]/mx*100)+'%';r.querySelector('span').innerHTML='<em>'+cc[i]+'</em>'});
+  document.getElementById('logN').textContent=now.length+'건';
+  logBox.innerHTML=sorted.filter(s=>s[10]<=T).map(s=>{const d=new Date(s[10]+9*3600e3),p=n=>String(n).padStart(2,'0');
+    const tm=p(d.getUTCDate())+'일 '+(s[9]===2?'--:--':p(d.getUTCHours())+':'+p(d.getUTCMinutes()));
+    return '<button type="button" data-k="'+s[0][0]+'"><time>'+tm+'</time><i style="background:var(--s'+(s[2]+1)+')"></i><span><b>'+esc(s[0].map(uName).join(', '))+'</b> '+esc(s[1])+'</span></button>'}).join('');
+  const cx=chartX(T);if(chartCursor){chartCursor.setAttribute('x1',cx);chartCursor.setAttribute('x2',cx);chartFuture.setAttribute('x',cx);chartFuture.setAttribute('width',Math.max(0,chartW-cx))}
+}
+const chart=document.getElementById('chart');let chartW=0,chartCursor=null,chartFuture=null;
+const chartX=t=>(t-TMIN)/(TMAX-TMIN)*chartW;
+function buildChart(){
+  chartW=chart.clientWidth||900;const H=150,y0=14,y1=74,y2=90,y3=140,HR=3600e3;
+  chart.setAttribute('viewBox','0 0 '+chartW+' '+H);chart.textContent='';
+  // 6시간 눈금과 날짜 경계
+  for(let t=TMIN;t<=TMAX;t+=6*HR){const x=chartX(t),h=new Date(t+9*HR).getUTCHours();
+    el('line',{class:h===0?'day':'grid',x1:x,x2:x,y1:h===0?0:y0,y2:y3},chart);
+    if(h===0){const tx=el('text',{class:'em',x:x+4,y:9},chart);tx.textContent='12월 '+new Date(t+9*HR).getUTCDate()+'일'}}
+  el('line',{class:'grid',x1:0,x2:chartW,y1:y1,y2:y1},chart);el('line',{class:'day',x1:0,x2:chartW,y1:y3,y2:y3},chart);
+  // 위: 누적 참여 대학(계단선)
+  const firsts=Object.values(U).map(u=>Math.min(...u.list.map(s=>s[10]))).sort((a,b)=>a-b),N=firsts.length,cy=n=>y1-(n/N)*(y1-y0-4);
+  let d='M0,'+y1,n=0;firsts.forEach(t=>{const x=chartX(t);d+='L'+x.toFixed(1)+','+cy(n).toFixed(1);n++;d+='L'+x.toFixed(1)+','+cy(n).toFixed(1)});
+  d+='L'+chartW+','+cy(N);
+  el('path',{class:'area',d:d+'L'+chartW+','+y1+'Z'},chart);el('path',{class:'cum',d},chart);
+  const endT=el('text',{class:'em',x:chartW-4,y:cy(N)-4,'text-anchor':'end'},chart);endT.textContent='누적 '+N+'곳';
+  const fx=S.filter(s=>s[9]===0).sort((a,b)=>a[10]-b[10])[0],f=chartX(fx[10]);el('line',{class:'day',x1:f,x2:f,y1:y1-22,y2:y1},chart);
+  const ft=el('text',{x:f+4,y:y1-15},chart);ft.textContent='시각이 확인된 첫 선언 '+fmtT(fx[10]).slice(4)+' '+uName(fx[0][0]);
+  // 아래: 시간당 선언 건수(시각을 아는 것만), 주체별로 쌓음
+  const bins=[];for(let t=TMIN;t<TMAX;t+=HR)bins.push([0,0,0,0,0,0]);
+  let unk=0;S.forEach(s=>{if(s[9]===2){unk++;return}const b=Math.floor((s[10]-TMIN)/HR);if(bins[b])bins[b][s[2]]++});
+  const tot=bins.map(b=>b.reduce((a,v)=>a+v,0)),mx=Math.max(...tot),bw=chartW/bins.length,bh=v=>v/mx*(y3-y2-10);
+  bins.forEach((b,i)=>{let y=y3;b.forEach((v,c)=>{if(!v)return;const h=bh(v);y-=h;
+    const r=el('rect',{x:(i*bw+1).toFixed(1),y:y.toFixed(1),width:Math.max(1,bw-2).toFixed(1),height:Math.max(0,h-1).toFixed(1),fill:'var(--s'+(c+1)+')'},chart);
+    el('title',{},r).textContent=fmtT(TMIN+i*HR).replace(':00','시')+', '+CATS[c].k+' '+v+'건'})});
+  const pk=tot.indexOf(mx);const pt=el('text',{class:'em',x:(pk+.5)*bw,y:y3-bh(mx)-4,'text-anchor':'middle'},chart);pt.textContent=mx+'건';
+  const lb=el('text',{x:2,y:y2+2},chart);lb.textContent='시간당 선언';
+  const la=el('text',{x:2,y:y0+8},chart);la.textContent='누적 대학';
+  document.getElementById('chartNote').textContent='막대에서 뺀 시각 미확인 '+unk+'건';
+  chartFuture=el('rect',{class:'future',y:0,height:H},chart);chartCursor=el('line',{class:'cursor',y1:0,y2:H},chart);
+}
+let drag=false;const chartSet=e=>{const b=chart.getBoundingClientRect();stop();setT(TMIN+Math.round((e.clientX-b.left)/b.width*(TMAX-TMIN)/600000)*600000,false)};
+chart.addEventListener('pointerdown',e=>{drag=true;chart.setPointerCapture(e.pointerId);chartSet(e)});
+chart.addEventListener('pointermove',e=>{if(drag)chartSet(e)});
+chart.addEventListener('pointerup',()=>{drag=false});
+let rz=null;if(window.ResizeObserver)new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(chart.clientWidth-chartW)>2){buildChart();panels()}},120)}).observe(chart);
+const sw=document.getElementById('sw');
+function setMode(m){mode=m;sw.setAttribute('aria-checked',m==='all');document.getElementById('swNote').textContent=m==='all'?'선언이 확인되지 않은 대학은 빈 육각형입니다.':'선언이 올라온 순서대로 육각형이 생기고 조각에 색이 들어갑니다.';
+  try{localStorage.setItem('hexmap-mode',m)}catch(e){}
+  draw();applyTime(false);select(selId)}
+let busy=false;
+// 지도 전환: 선언한 대학은 새 자리로 미끄러져 가고, 빈 육각형은 줄지어 생기거나 사라진다
+function switchMode(m){
+  if(busy)return;stop();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!svg.animate){setMode(m);return}
+  const old={};
+  for(const id in cur){const n=cur[id];if(n.d&&n.d.vis.length&&shown(n))old[id]=n.el.getBoundingClientRect()}
+  const go=()=>{
+    setMode(m);
+    const sc=svg.viewBox.baseVal.width/svg.getBoundingClientRect().width;
+    let last=0;
+    for(const id in cur){const n=cur[id];if(n.el.classList.contains('gone'))continue;
+      const o=old[id];
+      if(o){const r=n.el.getBoundingClientRect();
+        const dx=(o.left+o.width/2-r.left-r.width/2)*sc,dy=(o.top+o.height/2-r.top-r.height/2)*sc,k=o.width/r.width;
+        n.el.parentNode.appendChild(n.el);
+        n.el.animate([{transform:`translate(${dx}px,${dy}px) scale(${k})`},{transform:'translate(0px,0px) scale(1)'}],{duration:850,easing:'cubic-bezier(.3,.7,.2,1)',fill:'backwards'});
+        last=Math.max(last,850);
+      }else if(m==='all'){const dl=200+n.r*30+n.x*7;last=Math.max(last,dl+320);
+        n.el.animate([{transform:'scale(0)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.7},{transform:'scale(1)',opacity:1}],{duration:320,delay:dl,easing:'ease-out',fill:'backwards'})}}
+    [G.gBorder,G.gLab].forEach(g=>g.animate([{opacity:0},{opacity:1}],{duration:350,delay:Math.max(0,last-150),fill:'backwards'}));
+    setTimeout(()=>{busy=false},last);
+  };
+  busy=true;
+  if(m==='some'){
+    // 빈 육각형이 아래에서부터 줄지어 사라진 뒤에 자리를 옮긴다
+    const maxR=Math.max(...Object.values(cur).map(n=>n.r));let maxd=0;
+    [G.gBorder,G.gLab].forEach(g=>g.animate([{opacity:1},{opacity:0}],{duration:150,fill:'forwards'}));
+    for(const id in cur){const n=cur[id];if(old[id])continue;const dl=(maxR-n.r)*24+n.x*6;maxd=Math.max(maxd,dl);
+      n.el.animate([{transform:'scale(1)',opacity:1},{transform:'scale(0)',opacity:0}],{duration:240,delay:dl,easing:'ease-in',fill:'forwards'})}
+    setTimeout(go,maxd+260);
+  }else go();
+}
+sw.addEventListener('click',()=>switchMode(mode==='all'?'some':'all'));
+buildChart();
+let saved=null;try{saved=localStorage.getItem('hexmap-mode')}catch(e){}
+setMode(saved==='some'?'some':'all');
+</script>
+</body>
+</html>
