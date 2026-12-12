@@ -22,14 +22,12 @@
 <meta name="twitter:image" content="https://desinger-leejunwon.github.io/campus-declaration-map-2026/og.png">
 
 <meta name="claude:search" content="조희대 대법원장 탄핵소추와 관련해 시국선언문을 낸 대학을 육각형 하나씩으로 놓은 육각 카토그램 지도. 가는 글꼴과 촘촘한 괘선으로 짠 고밀도 인포그래픽 화면으로, 시간대별 누적 그래프와 시간당 선언 막대, 시도별 참여 표, 선언 기록 목록이 지도와 함께 움직인다. 시간 슬라이더와 재생 버튼으로 선언이 늘어나는 과정을 보고, 대학을 누르면 선언 목록과 원문 링크가 나온다. 헥스맵, 벌집 지도, 타임라인, 대시보드.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
 <style>
 /* 고밀도 인포그래픽: 흰 바탕에 아주 가는 글자와 머리카락 괘선, 그 사이에 드문드문 아주 굵은 글자. 위에 시간축 그래프, 아래 세 단(시도 표 / 지도 / 범례, 선택, 기록). 색은 선언 조각에만. */
 :root{color-scheme:light;--surface:#ffffff;--ink:#0a0a0a;--muted:#707070;--faint:#a8a8a8;--line:#dcdcdc;--off:#ececec;--blank:#f6f6f6;
 --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;
---body:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+--body:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--surface:#191919;--ink:#f4f4f4;--muted:#a0a0a0;--faint:#6e6e6e;--line:#383838;--off:#2c2c2c;--blank:#202020;
 --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23}}
 :root[data-theme="dark"]{color-scheme:dark;--surface:#191919;--ink:#f4f4f4;--muted:#a0a0a0;--faint:#6e6e6e;--line:#383838;--off:#2c2c2c;--blank:#202020;
@@ -129,14 +127,16 @@ header h1 b{font-weight:900;letter-spacing:-.05em}
 .rw b{font-weight:700}
 .rw.zero b{font-weight:300;color:var(--muted)}
 .rw i{display:block;height:7px;background:var(--off);position:relative}
-.rw i u{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
-.rw span{font:400 10.5px var(--mono);text-align:right;color:var(--muted)}
+.rw i>u{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.rw span{font:400 11.5px var(--body);font-variant-numeric:tabular-nums;text-align:right;color:var(--muted)}
+.rw span.pr{display:grid;grid-template-columns:2ch 1.2ch 2ch;justify-content:end;column-gap:2px}
+.rw span.pr em,.rw span.pr var{text-align:right;font-style:normal}.rw span.pr u{position:static;background:none;text-decoration:none;text-align:center;font-weight:300}
 .rw span em{font-style:normal;color:var(--ink);font-weight:600}
 .rw.cat{grid-template-columns:1fr auto;row-gap:4px;padding:5px 0}
 .rw.cat i{grid-column:1/-1;order:3;height:6px}
 .rw.cat b{font-weight:400;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .rw.cat b::before{content:"";width:8px;height:8px;background:var(--c)}
-.rw.cat i u{background:var(--c)}
+.rw.cat i>u{background:var(--c)}
 .map{position:relative}
 .switch{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 4px}
 .switch button{display:inline-flex;align-items:center;gap:9px;padding:4px 10px 4px 6px;border:.5px solid var(--ink);border-radius:0;background:var(--surface);font:600 11px var(--mono);letter-spacing:-.04em;color:inherit;cursor:pointer}
@@ -522,7 +522,7 @@ playBtn.addEventListener('click',()=>{if(playing){stop();return}
   playing=setInterval(()=>{if(T>=TMAX){stop();return}setT(T+10*60000,true)},90)});
 // ── 왼쪽 표, 기록 목록, 시간축 그래프
 const sidoBox=document.getElementById('sido'),catBox=document.getElementById('cats'),logBox=document.getElementById('log');
-SIDO.forEach(g=>{const d=document.createElement('div');d.className='rw';d.innerHTML='<b>'+g+'</b><i><u></u></i><span></span>';sidoBox.appendChild(d)});
+SIDO.forEach(g=>{const d=document.createElement('div');d.className='rw';d.innerHTML='<b>'+g+'</b><i><u></u></i><span class="pr"></span>';sidoBox.appendChild(d)});
 CATS.forEach((c,i)=>{const d=document.createElement('div');d.className='rw cat';d.style.setProperty('--c','var(--s'+(i+1)+')');d.innerHTML='<b>'+c.k+'</b><i><u></u></i><span></span>';catBox.appendChild(d)});
 const sorted=[...S].sort((a,b)=>b[10]-a[10]);
 const uName=k=>U[k].n.replace('학교','').replace('국립','');
@@ -530,7 +530,7 @@ logBox.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&cur
 function panels(){
   let nr=0;
   SIDO.forEach((g,i)=>{const [a,tot]=regCount(g),r=sidoBox.children[i];if(a)nr++;r.classList.toggle('zero',!a);
-    r.querySelector('u').style.width=(tot?a/tot*100:0)+'%';r.querySelector('span').innerHTML='<em>'+a+'</em> / '+tot});
+    r.querySelector('u').style.width=(tot?a/tot*100:0)+'%';r.querySelector('span').innerHTML='<em>'+a+'</em><u>/</u><var>'+tot+'</var>'});
   const now=S.filter(s=>s[10]<=T),cc=[0,0,0,0,0,0];now.forEach(s=>cc[s[2]]++);const mx=Math.max(1,...CATS.map((c,i)=>S.filter(s=>s[2]===i).length));
   CATS.forEach((c,i)=>{const r=catBox.children[i];r.querySelector('u').style.width=(cc[i]/mx*100)+'%';r.querySelector('span').innerHTML='<em>'+cc[i]+'</em>'});
   document.getElementById('logN').textContent=now.length+'건';
