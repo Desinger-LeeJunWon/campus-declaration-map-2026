@@ -186,10 +186,13 @@ svg.all .lbl{font-size:11.5px}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);font-size:11.5px;line-height:1.45;padding:6px 9px;max-width:230px;opacity:0;transition:opacity .1s;z-index:2}
 .tip b{display:block;font-weight:700}
 .legend{display:grid}
-.legend button{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;width:100%;padding:3px 4px;border:0;border-bottom:.5px solid var(--line);border-radius:0;background:none;color:inherit;font:inherit;font-weight:400;text-align:left;cursor:pointer}
+.legend button{display:grid;grid-template-columns:26px 1fr auto 28px;gap:8px;align-items:center;width:100%;padding:3px 4px;border:0;border-bottom:.5px solid var(--line);border-radius:0;background:none;color:inherit;font:inherit;font-weight:400;text-align:left;cursor:pointer}
 .legend button:hover{background:var(--blank)}
-.legend button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
-.legend button[aria-pressed="true"] small{color:inherit}
+.legend button i{width:28px;height:14px;background:var(--line);position:relative;transition:background .15s}
+.legend button i::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;background:var(--surface);transition:left .15s}
+.legend button[aria-checked="true"] i{background:var(--ink)}
+.legend button[aria-checked="true"] i::after{left:16px}
+.legend button[aria-checked="false"] svg,.legend button[aria-checked="false"] span,.legend button[aria-checked="false"] small{opacity:.4}
 .legend small{color:var(--muted);font:400 10.5px var(--mono)}
 .legend svg{display:block}
 .hint{color:var(--muted);font-size:11px;margin:6px 0 0}
@@ -240,7 +243,7 @@ svg.all .lbl{font-size:11.5px}
     <div class="box">
       <div class="cap"><span>조각 읽는 법</span><span>대학 수</span></div>
       <div class="legend" id="legend"></div>
-      <p class="hint">항목을 누르면 그 선언이 나온 대학만 남습니다. 선언이 두 건 이상이면 조각 안에 건수를 적었습니다.</p>
+      <p class="hint">항목을 끄면 그 주체의 선언이 지도와 집계에서 빠집니다. 선언이 두 건 이상이면 조각 안에 건수를 적었습니다.</p>
     </div>
     <div class="box" aria-live="polite">
       <div class="cap"><span>선택한 대학</span></div>
@@ -663,7 +666,7 @@ const hexPts=(cx,cy,r)=>[0,1,2,3,4,5].map(i=>P(cx,cy,-90+60*i,r)).join(' ');
 const wedgeD=(cx,cy,i,ro,ri)=>{const a=-90+60*i;return `M${P(cx,cy,a,ro)}L${P(cx,cy,a+60,ro)}L${P(cx,cy,a+60,ri)}L${P(cx,cy,a,ri)}Z`};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const STN=['탄핵소추 비판과 우려','탄핵소추 지지','그 밖의 입장'];let stance=-1;const ok=s=>stance<0||s[11]===stance;
+const STN=['탄핵소추 비판과 우려','탄핵소추 지지','그 밖의 입장'];let stance=-1;const catOn=[true,true,true,true,true,true];const okS=s=>stance<0||s[11]===stance,ok=s=>okS(s)&&catOn[s[2]];
 S.forEach(s=>{s[11]=s[10]||0;s[10]=Date.parse(s[8].replace(' ','T')+':00+09:00')});
 for(const k in U){U[k].list=[];U[k].cnt=[0,0,0,0,0,0];U[k].vis=[]}
 S.forEach(s=>s[0].forEach(k=>{U[k].list.push(s);U[k].cnt[s[2]]++}));
@@ -749,16 +752,16 @@ document.getElementById('tA').textContent=FULL.length;
 
 const lg=document.getElementById('legend');
 CATS.forEach((c,i)=>{
-  const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');
+  const b=document.createElement('button');b.type='button';b.setAttribute('role','switch');b.setAttribute('aria-checked','true');
   let m='<svg width="30" height="30" viewBox="-17 -17 34 34" aria-hidden="true">';
   for(let j=0;j<6;j++)m+=`<path d="${wedgeD(0,0,j,16,7)}" fill="${j===i?`var(--s${i+1})`:'var(--off)'}" stroke="var(--surface)" stroke-width="1"/>`;
   m+=`<polygon points="${hexPts(0,0,16)}" fill="none" stroke="var(--ink)" stroke-width=".8"/>`;
-  b.innerHTML=m+'</svg><span>'+c.k+'</span><small></small>';
+  b.innerHTML=m+'</svg><span>'+c.k+'</span><small></small><i></i>';
   b.title=c.d;
-  b.addEventListener('click',()=>{filter=filter===i?-1:i;[...lg.children].forEach((x,j)=>x.setAttribute('aria-pressed',j===filter));paint()});
+  b.addEventListener('click',()=>{catOn[i]=!catOn[i];b.setAttribute('aria-checked',catOn[i]);buildChart();applyTime(false);paint();select(selId)});
   lg.appendChild(b);
 });
-function legendN(){CATS.forEach((c,i)=>{lg.children[i].querySelector('small').textContent=Object.values(U).filter(u=>u.list.some(s=>s[2]===i&&ok(s))).length+'곳'})}
+function legendN(){CATS.forEach((c,i)=>{lg.children[i].querySelector('small').textContent=Object.values(U).filter(u=>u.list.some(s=>s[2]===i&&okS(s))).length+'곳'})}
 legendN();
 const fmtT=ms=>{const d=new Date(ms+9*3600e3);return (d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
 function applyTime(pop){let nu=0;
