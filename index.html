@@ -989,7 +989,7 @@ chart.addEventListener('pointermove',e=>{if(drag)chartSet(e)});
 chart.addEventListener('pointerup',()=>{drag=false});
 let rz=null;if(window.ResizeObserver)new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(chart.clientWidth-chartW)>2){buildChart();panels()}},120)}).observe(chart);
 // 익명 시국선언 숨기기: 개인 명의 가운데 익명으로 낸 선언을 집계와 지도에서 뺀다
-const anonChk=document.getElementById('anonChk');anonChk.checked=true;document.getElementById('anonN').textContent=S.filter(isAnon).length+'건';
+const anonChk=document.getElementById('anonChk');anonChk.checked=true;document.getElementById('anonN').textContent=Object.values(U).filter(u=>u.list.some(isAnon)).length+'곳, '+S.filter(isAnon).length+'건';
 anonChk.addEventListener('change',()=>{hideAnon=anonChk.checked;legendN();buildChart();applyTime(false);paint();select(selId)});
 const dotSw=document.getElementById('dotSw');
 function setDots(on){dotSw.setAttribute('aria-checked',on);svg.classList.toggle('nodot',!on);try{localStorage.setItem('hexmap-dots',on?'1':'0')}catch(e){}}
