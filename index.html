@@ -181,9 +181,10 @@ button.rw{width:100%;border:0;border-bottom:.5px solid var(--line);border-radius
 .border{stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;pointer-events:none}
 .newdot{fill:#e60012;stroke:var(--surface);stroke-width:2.5;pointer-events:none}
 .hex.none .newdot,.hex.gone .newdot{display:none}
-.switch .newkey{display:inline-flex;align-items:center;gap:6px;margin-left:auto;color:var(--ink)}
-.switch .newkey i{width:9px;height:9px;border-radius:50%;background:#e60012;transition:none}
-.switch .newkey i::after{display:none}
+.switch .newkey{margin-left:auto}
+.switch .newkey b{width:9px;height:9px;border-radius:50%;background:#e60012;margin-right:-3px}
+.switch .newkey[aria-checked="false"] b{background:var(--line)}
+#map.nodot .newdot{display:none!important}
 .selring{fill:none;stroke:var(--ink);stroke-width:4.5;stroke-linejoin:round;pointer-events:none}
 .lbl{font:700 9.5px var(--body);fill:var(--ink);text-anchor:middle;pointer-events:none}
 svg.all .lbl{font-size:11.5px}
@@ -244,7 +245,7 @@ svg.all .lbl{font-size:11.5px}
     </div>
   </div>
   <div class="map" id="mapBox">
-    <div class="switch"><button type="button" id="sw" role="switch" aria-checked="true"><i></i>전체 대학 지도</button><small id="swNote"></small><small class="newkey"><i></i>첫 선언이 나온 지 24시간이 안 된 대학</small></div>
+    <div class="switch"><button type="button" id="sw" role="switch" aria-checked="true"><i></i>전체 대학 지도</button><small id="swNote"></small><button type="button" id="dotSw" class="newkey" role="switch" aria-checked="true"><i></i><b></b>첫 선언이 나온 지 24시간이 안 된 대학</button></div>
     <svg id="map" role="group" aria-label="대학별 시국선언 육각 지도"></svg>
     <div class="tip" id="tip"></div>
   </div>
@@ -913,6 +914,10 @@ chart.addEventListener('pointerdown',e=>{drag=true;chart.setPointerCapture(e.poi
 chart.addEventListener('pointermove',e=>{if(drag)chartSet(e)});
 chart.addEventListener('pointerup',()=>{drag=false});
 let rz=null;if(window.ResizeObserver)new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(chart.clientWidth-chartW)>2){buildChart();panels()}},120)}).observe(chart);
+const dotSw=document.getElementById('dotSw');
+function setDots(on){dotSw.setAttribute('aria-checked',on);svg.classList.toggle('nodot',!on);try{localStorage.setItem('hexmap-dots',on?'1':'0')}catch(e){}}
+dotSw.addEventListener('click',()=>setDots(dotSw.getAttribute('aria-checked')!=='true'));
+try{if(localStorage.getItem('hexmap-dots')==='0')setDots(false)}catch(e){}
 const sw=document.getElementById('sw');
 function setMode(m){mode=m;sw.setAttribute('aria-checked',m==='all');document.getElementById('swNote').textContent=m==='all'?'선언이 확인되지 않은 대학은 빈 카토그램입니다.':'선언이 올라온 순서대로 카토그램이 생기고 조각에 색이 들어갑니다.';
   try{localStorage.setItem('hexmap-mode',m)}catch(e){}
