@@ -248,7 +248,7 @@ svg.all .lbl{font-size:11.5px}
     <div class="box">
       <div class="cap"><span>조각 읽는 법</span><span>대학 수</span></div>
       <div class="legend" id="legend"></div>
-      <p class="hint">항목을 끄면 그 주체의 선언이 지도와 집계에서 빠집니다. 선언이 두 건 이상이면 조각 안에 건수를 적었습니다.</p>
+      <p class="hint">항목을 끄면 그 주체의 선언이 빠지고, 남은 주체가 카토그램 둘레를 고르게 나눠 가집니다. 선언이 두 건 이상이면 조각 안에 건수를 적었습니다.</p>
     </div>
     <div class="box" aria-live="polite">
       <div class="cap"><span>선택한 대학</span></div>
@@ -673,15 +673,22 @@ const REGF=[["울산",176,"R"],["제주",205,"L"],["인천",170,"L"],["강원",8
 const MISS=["세종","대구","경남","대전","충북"];
 // 오늘(갱신일) 지도에 처음 들어온 대학. 날이 바뀌면 비우고 다시 채운다
 const NEWU={d:'12월 14일',k:['kw','gknu','dcu','sunmoon','ysu','daegu','hywu','sungshin','gwangju']};
+const catOn=[true,true,true,true,true,true];
+// 주체 i가 차지하는 각도 범위. 꺼져 있으면 null
+const span=i=>{if(!catOn[i])return null;const on=[0,1,2,3,4,5].filter(j=>catOn[j]),w=360/on.length,k=on.indexOf(i);return [-90+w*k,-90+w*(k+1)]};
 const NS='http://www.w3.org/2000/svg',R=40,RI=R*0.6,DX=Math.sqrt(3)*R,DY=1.5*R,PL=126,PT=48;
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
 const XY=(cx,cy,deg,r)=>{const a=deg*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};
 const P=(cx,cy,deg,r)=>XY(cx,cy,deg,r).map(v=>v.toFixed(1)).join(',');
 const hexPts=(cx,cy,r)=>[0,1,2,3,4,5].map(i=>P(cx,cy,-90+60*i,r)).join(' ');
 const wedgeD=(cx,cy,i,ro,ri)=>{const a=-90+60*i;return `M${P(cx,cy,a,ro)}L${P(cx,cy,a+60,ro)}L${P(cx,cy,a+60,ri)}L${P(cx,cy,a,ri)}Z`};
+// 켜진 주체 수만큼 둘레를 고르게 나눈 조각. 여섯 개가 다 켜지면 예전과 같은 60도 조각이 된다
+const hexRad=(deg,r)=>{const t=((deg+90)%60+60)%60-30;return r*Math.cos(Math.PI/6)/Math.cos(t*Math.PI/180)};
+const arcPts=(cx,cy,a0,a1,r)=>{const p=[XY(cx,cy,a0,hexRad(a0,r))];for(let v=Math.ceil((a0+90)/60-1e-9)*60-90;v<a1-1e-9;v+=60){if(v>a0+1e-9)p.push(XY(cx,cy,v,r))}p.push(XY(cx,cy,a1,hexRad(a1,r)));return p};
+const ringD=(cx,cy,a0,a1,ro,ri)=>'M'+arcPts(cx,cy,a0,a1,ro).concat(arcPts(cx,cy,a0,a1,ri).reverse()).map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')+'Z';
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const STN=['탄핵소추 비판과 우려','탄핵소추 지지','그 밖의 입장'];let stance=-1;const catOn=[true,true,true,true,true,true];const okS=s=>stance<0||s[11]===stance,ok=s=>okS(s)&&catOn[s[2]];
+const STN=['탄핵소추 비판과 우려','탄핵소추 지지','그 밖의 입장'];let stance=-1;const okS=s=>stance<0||s[11]===stance,ok=s=>okS(s)&&catOn[s[2]];
 S.forEach(s=>{s[11]=s[10]||0;s[10]=Date.parse(s[8].replace(' ','T')+':00+09:00')});
 for(const k in U){U[k].list=[];U[k].cnt=[0,0,0,0,0,0];U[k].vis=[]}
 S.forEach(s=>s[0].forEach(k=>{U[k].list.push(s);U[k].cnt[s[2]]++}));
@@ -729,6 +736,14 @@ function frame(){
 const SIDO=['서울','인천','경기','강원','충북','충남','세종','대전','전북','광주','전남','대구','경북','울산','부산','경남','제주'];
 const sidoTotal={};FULL.forEach(f=>{sidoTotal[f[4]]=(sidoTotal[f[4]]||0)+1});
 function regCount(g){let a=0;for(const k in U)if(U[k].g===g&&U[k].vis.length)a++;return [a,sidoTotal[g]||0]}
+function shape(){for(const id in cur){const n=cur[id];if(!n.d)continue;
+  for(let i=0;i<6;i++){const sp=span(i);n.w[i].style.display=n.c[i].style.display=sp?'':'none';if(!sp)continue;
+    n.w[i].setAttribute('d',ringD(n.cx,n.cy,sp[0],sp[1],R,RI));
+    const m=(sp[0]+sp[1])/2,q=XY(n.cx,n.cy,m,(hexRad(m,R)+hexRad(m,RI))/2*1.04);n.c[i].setAttribute('x',q[0].toFixed(1));n.c[i].setAttribute('y',q[1].toFixed(1))}}}
+// 범례와 선택한 대학 옆에 놓는 작은 카토그램
+const mini=(size,fill)=>{let m='<svg width="'+size+'" height="'+size+'" viewBox="-17 -17 34 34" aria-hidden="true">';
+  for(let j=0;j<6;j++){const sp=span(j);if(sp)m+='<path d="'+ringD(0,0,sp[0],sp[1],16,7)+'" fill="'+fill(j)+'" stroke="var(--surface)" stroke-width="1"/>'}
+  return m+'<polygon points="'+hexPts(0,0,16)+'" fill="none" stroke="var(--ink)" stroke-width=".8"/></svg>'};
 function draw(){
   const M=MAPS[mode];svg.textContent='';cur={};
   const maxX=Math.max(...M.nodes.map(n=>n.x)),maxR=Math.max(...M.nodes.map(n=>n.r));
@@ -759,7 +774,7 @@ function draw(){
       tip.style.left=Math.max(4,x)+'px';tip.style.top=y+'px';tip.style.opacity=1});
     g.addEventListener('pointerleave',()=>{tip.style.opacity=0});
   });
-  G={gBorder,gLab,at,M};frame();
+  G={gBorder,gLab,at,M};shape();frame();
   selRing=el('polygon',{class:'selring'},gSel);
   if(!cur[selId])selId='cau';
   paint();
@@ -769,16 +784,14 @@ document.getElementById('tA').textContent=FULL.length;
 const lg=document.getElementById('legend');
 CATS.forEach((c,i)=>{
   const b=document.createElement('button');b.type='button';b.setAttribute('role','switch');b.setAttribute('aria-checked','true');
-  let m='<svg width="30" height="30" viewBox="-17 -17 34 34" aria-hidden="true">';
-  for(let j=0;j<6;j++)m+=`<path d="${wedgeD(0,0,j,16,7)}" fill="${j===i?`var(--s${i+1})`:'var(--off)'}" stroke="var(--surface)" stroke-width="1"/>`;
-  m+=`<polygon points="${hexPts(0,0,16)}" fill="none" stroke="var(--ink)" stroke-width=".8"/>`;
-  b.innerHTML=m+'</svg><span>'+c.k+'</span><small></small><i></i>';
+  b.innerHTML='<svg></svg><span>'+c.k+'</span><small></small><i></i>';
   b.title=c.d;
-  b.addEventListener('click',()=>{catOn[i]=!catOn[i];b.setAttribute('aria-checked',catOn[i]);buildChart();applyTime(false);paint();select(selId)});
+  b.addEventListener('click',()=>{catOn[i]=!catOn[i];b.setAttribute('aria-checked',catOn[i]);shape();legendIcons();buildChart();applyTime(false);paint();select(selId)});
   lg.appendChild(b);
 });
 function legendN(){CATS.forEach((c,i)=>{lg.children[i].querySelector('small').textContent=Object.values(U).filter(u=>u.list.some(s=>s[2]===i&&okS(s))).length+'곳'})}
-legendN();
+function legendIcons(){CATS.forEach((c,i)=>{lg.children[i].querySelector('svg').outerHTML=mini(30,j=>j===i?'var(--s'+(i+1)+')':'var(--off)')})}
+legendN();legendIcons();
 const fmtT=ms=>{const d=new Date(ms+9*3600e3);return (d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
 function applyTime(pop){let nu=0;
   for(const k in U){const u=U[k];u.vis=u.list.filter(s=>s[10]<=T&&ok(s));u.cnt=[0,0,0,0,0,0];u.vis.forEach(s=>u.cnt[s[2]]++);if(u.vis.length)nu++}
@@ -806,9 +819,7 @@ function paint(){for(const id in cur){const n=cur[id];n.el.classList.toggle('dim
   const u=cur[selId];selRing.setAttribute('points',shown(u)?hexPts(u.cx,u.cy,R-1.5):'')}
 function select(id){
   selId=id;const n=cur[id],d=n.d;paint();
-  let mk='<svg width="28" height="28" viewBox="-17 -17 34 34" aria-hidden="true">';
-  for(let j=0;j<6;j++)mk+=`<path d="${wedgeD(0,0,j,16,7)}" fill="${d&&d.cnt[j]?`var(--s${j+1})`:'var(--off)'}" stroke="var(--surface)" stroke-width="1"/>`;
-  mk+=`<polygon points="${hexPts(0,0,16)}" fill="none" stroke="var(--ink)" stroke-width=".8"/></svg>`;
+  const mk=mini(28,j=>d&&d.cnt[j]?'var(--s'+(j+1)+')':'var(--off)');
   document.getElementById('dName').innerHTML=mk+'<span>'+esc(n.n)+'</span>';
   document.getElementById('dMeta').textContent=n.g+' / '+(d&&d.vis.length?'선언 '+d.vis.length+'건':'이 시점까지 확인된 선언 없음');
   const order=d?[...d.vis].sort((a,b)=>a[10]-b[10]):[];
