@@ -11,7 +11,7 @@
 <meta property="og:title" content="대학시국선언지도">
 <meta property="og:description" content="조희대 대법원장 탄핵소추 이후 대학가에서 나온 시국선언을 모은 지도입니다. 대학 한 곳을 카토그램 하나로 놓고, 선언이 확산된 과정을 시간순으로 기록합니다.">
 <meta property="og:url" content="https://desinger-leejunwon.github.io/campus-declaration-map-2026/">
-<meta property="og:image" content="https://desinger-leejunwon.github.io/campus-declaration-map-2026/og.png?v=202612142130">
+<meta property="og:image" content="https://desinger-leejunwon.github.io/campus-declaration-map-2026/og.png?v=202612150000">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="대학시국선언지도. 전국 대학을 카토그램으로 놓은 지도.">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="대학시국선언지도">
 <meta name="twitter:description" content="조희대 대법원장 탄핵소추 이후 대학가에서 나온 시국선언을 모은 지도입니다. 대학 한 곳을 카토그램 하나로 놓고, 선언이 확산된 과정을 시간순으로 기록합니다.">
-<meta name="twitter:image" content="https://desinger-leejunwon.github.io/campus-declaration-map-2026/og.png?v=202612142130">
+<meta name="twitter:image" content="https://desinger-leejunwon.github.io/campus-declaration-map-2026/og.png?v=202612150000">
 
 <meta name="claude:search" content="조희대 대법원장 탄핵소추와 관련해 시국선언문을 낸 대학을 육각형 하나씩으로 놓은 육각 카토그램 지도. 가는 글꼴과 촘촘한 괘선으로 짠 고밀도 인포그래픽 화면으로, 시간대별 누적 그래프와 시간당 선언 막대, 시도별 선언 확인 표, 선언 기록 목록이 지도와 함께 움직인다. 시간 슬라이더와 재생 버튼으로 선언이 늘어나는 과정을 보고, 대학을 누르면 선언 목록과 원문 링크가 나온다. 헥스맵, 벌집 지도, 타임라인, 대시보드.">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
@@ -260,7 +260,7 @@ svg.all .lbl{font-size:11.5px}
     <div class="box">
       <div class="cap"><span>조각 읽는 법</span><span>대학 수</span></div>
       <div class="legend" id="legend"></div>
-      <label class="anon"><input type="checkbox" id="anonChk"><i></i><span>익명 시국선언 숨기기</span><small id="anonN"></small></label>
+      <label class="anon"><input type="checkbox" id="anonChk" checked autocomplete="off"><i></i><span>익명 시국선언 숨기기</span><small id="anonN"></small></label>
       <p class="hint">항목을 끄면 그 주체의 선언이 빠지고, 남은 주체가 카토그램 둘레를 고르게 나눠 가집니다. 선언이 두 건 이상이면 조각 안에 건수를 적었습니다.</p>
     </div>
     <div class="box" aria-live="polite">
@@ -763,7 +763,7 @@ const arcPts=(cx,cy,a0,a1,r)=>{const p=[XY(cx,cy,a0,hexRad(a0,r))];for(let v=Mat
 const ringD=(cx,cy,a0,a1,ro,ri)=>'M'+arcPts(cx,cy,a0,a1,ro).concat(arcPts(cx,cy,a0,a1,ri).reverse()).map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')+'Z';
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const STN=['탄핵소추 비판과 우려','탄핵소추 지지','그 밖의 입장'];let stance=-1,hideAnon=false;const isAnon=s=>s[2]===4&&/익명/.test(s[1]),okS=s=>(stance<0||s[11]===stance)&&!(hideAnon&&isAnon(s)),ok=s=>okS(s)&&catOn[s[2]];
+const STN=['탄핵소추 비판과 우려','탄핵소추 지지','그 밖의 입장'];let stance=-1,hideAnon=true;const isAnon=s=>s[2]===4&&/익명/.test(s[1]),okS=s=>(stance<0||s[11]===stance)&&!(hideAnon&&isAnon(s)),ok=s=>okS(s)&&catOn[s[2]];
 S.forEach(s=>{s[11]=s[10]||0;s[10]=Date.parse(s[8].replace(' ','T')+':00+09:00')});
 for(const k in U){U[k].list=[];U[k].cnt=[0,0,0,0,0,0];U[k].vis=[]}
 S.forEach(s=>s[0].forEach(k=>{U[k].list.push(s);U[k].cnt[s[2]]++}));
@@ -988,7 +988,7 @@ chart.addEventListener('pointermove',e=>{if(drag)chartSet(e)});
 chart.addEventListener('pointerup',()=>{drag=false});
 let rz=null;if(window.ResizeObserver)new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(chart.clientWidth-chartW)>2){buildChart();panels()}},120)}).observe(chart);
 // 익명 시국선언 숨기기: 개인 명의 가운데 익명으로 낸 선언을 집계와 지도에서 뺀다
-const anonChk=document.getElementById('anonChk');document.getElementById('anonN').textContent=S.filter(isAnon).length+'건';
+const anonChk=document.getElementById('anonChk');anonChk.checked=true;document.getElementById('anonN').textContent=S.filter(isAnon).length+'건';
 anonChk.addEventListener('change',()=>{hideAnon=anonChk.checked;legendN();buildChart();applyTime(false);paint();select(selId)});
 const dotSw=document.getElementById('dotSw');
 function setDots(on){dotSw.setAttribute('aria-checked',on);svg.classList.toggle('nodot',!on);try{localStorage.setItem('hexmap-dots',on?'1':'0')}catch(e){}}
