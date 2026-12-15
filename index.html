@@ -81,7 +81,7 @@ header h1 b{font-weight:900;letter-spacing:-.05em}
   <div>
     <div class="totals">
       <div><b id="tU"></b><span class="cap">선언 확인 대학</span></div>
-      <div><b id="tS"></b><span class="cap">선언</span></div>
+      <div><b id="tS"></b><span class="cap" id="tSc">선언(익명 미포함)</span></div>
       <div><b id="tA"></b><span class="cap">전체 대학</span></div>
     </div>
     <p class="basis">선언 확인 대학은 학생 명의의 선언이 한 건 이상 확인된 대학입니다. 전체 대학은 4년제 일반대학과 교육대학, 과학기술원을 본교 기준으로 센 것입니다. 전문대학을 포함해 이 범위 밖의 학교도 선언이 확인되면 지도에 추가합니다.</p>
@@ -1053,7 +1053,8 @@ chart.addEventListener('pointerup',()=>{drag=false});
 let rz=null;if(window.ResizeObserver)new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(chart.clientWidth-chartW)>2){buildChart();panels()}},120)}).observe(chart);
 // 익명 시국선언 숨기기: 개인 명의 가운데 익명으로 낸 선언을 집계와 지도에서 뺀다
 const anonChk=document.getElementById('anonChk');anonChk.checked=true;document.getElementById('anonN').textContent=Object.values(U).filter(u=>u.list.some(isAnon)).length+'곳, '+S.filter(isAnon).length+'건';
-anonChk.addEventListener('change',()=>{hideAnon=anonChk.checked;legendN();buildChart();applyTime(false);paint();select(selId)});
+const capS=()=>{tSc.textContent=hideAnon?'선언(익명 미포함)':'선언(익명 포함)'};capS();
+anonChk.addEventListener('change',()=>{hideAnon=anonChk.checked;capS();legendN();buildChart();applyTime(false);paint();select(selId)});
 const dotSw=document.getElementById('dotSw');
 function setDots(on){dotSw.setAttribute('aria-checked',on);svg.classList.toggle('nodot',!on);try{localStorage.setItem('hexmap-dots',on?'1':'0')}catch(e){}}
 dotSw.addEventListener('click',()=>setDots(dotSw.getAttribute('aria-checked')!=='true'));
