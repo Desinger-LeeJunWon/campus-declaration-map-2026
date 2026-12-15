@@ -970,7 +970,7 @@ function applyTime(pop){let nu=0;
 function paint(){for(const id in cur){const n=cur[id];n.el.classList.toggle('dim',filter>=0&&!(n.d&&n.d.cnt[filter]))}
   const u=cur[selId];selRing.setAttribute('points',shown(u)?hexPts(u.cx,u.cy,R-1.5):'')}
 function select(id){
-  egg.hidden=!(id==='snu'||id==='ssu');
+  egg.hidden=!(id==='snu'||id==='ssu');if(!egg.hidden)egg.textContent=Math.random()<.5?'🤺':'🍵';
   selId=id;const n=cur[id],d=n.d;paint();
   const mk=mini(28,j=>d&&d.cnt[j]?'var(--s'+(j+1)+')':'var(--off)');
   document.getElementById('dName').innerHTML=mk+'<span>'+esc(n.n)+'</span>';
