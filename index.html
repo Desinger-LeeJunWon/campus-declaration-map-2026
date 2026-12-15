@@ -1072,8 +1072,21 @@ function mapSVG(){
   rm.forEach(d=>d.remove());
   const vb=svg.viewBox.baseVal;
   ['id','class','role','aria-label','style'].forEach(k=>c.removeAttribute(k));
-  c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',vb.width);c.setAttribute('height',vb.height);
-  c.setAttribute('viewBox','0 0 '+vb.width+' '+vb.height);
+  // 지도 위에 현황 숫자 세 개를 화면과 같은 모양으로 얹는다
+  const W=vb.width,HH=Math.round(W*.2),NS='http://www.w3.org/2000/svg',mk=(t,at,txt)=>{const x=document.createElementNS(NS,t);for(const k in at)x.setAttribute(k,at[k]);if(txt!=null)x.textContent=txt;return x};
+  const body=mk('g',{transform:'translate(0,'+HH+')'});while(c.firstChild)body.appendChild(c.firstChild);
+  const head=mk('g',{}),ink=getComputedStyle(tU).color,cap=getComputedStyle(tSc).color,ff=getComputedStyle(tU).fontFamily,line=getComputedStyle(document.documentElement).getPropertyValue('--line').trim()||'#ddd';
+  const pad=Math.round(W*.012),col=(W-pad*2)/3,fs=Math.round(W*.082),cs2=Math.round(W*.0155),y0=Math.round(W*.014);
+  head.appendChild(mk('line',{x1:pad,y1:y0,x2:W-pad,y2:y0,style:'stroke:'+ink+';stroke-width:1.2'}));
+  [[tU,'선언 확인 대학'],[tS,tSc.textContent],[tA,'전체 대학']].forEach(([n,lab],i)=>{const x=pad+col*i+(i?col*.06:0);
+    if(i)head.appendChild(mk('line',{x1:pad+col*i,y1:y0,x2:pad+col*i,y2:y0+HH*.8,style:'stroke:'+line+';stroke-width:1'}));
+    head.appendChild(mk('text',{x:x,y:y0+fs*1.02,style:'font-family:'+ff+';font-size:'+fs+'px;font-weight:'+getComputedStyle(n).fontWeight+';letter-spacing:-.02em;fill:'+ink},n.textContent));
+    head.appendChild(mk('text',{x:x,y:y0+fs*1.02+cs2*2.3,style:'font-family:'+ff+';font-size:'+cs2+'px;font-weight:500;letter-spacing:-.04em;fill:'+cap},lab))});
+  head.appendChild(mk('text',{x:W-pad,y:y0-cs2*.5+cs2*1.9,'text-anchor':'end',style:'font-family:'+ff+';font-size:'+Math.round(cs2*.8)+'px;font-weight:500;letter-spacing:-.04em;fill:'+cap+';text-anchor:end'},'2026년 '+fmtT(Math.min(T,Date.now()))+' 기준'));
+  head.appendChild(mk('line',{x1:pad,y1:HH*.9,x2:W-pad,y2:HH*.9,style:'stroke:'+line+';stroke-width:1'}));
+  c.appendChild(head);c.appendChild(body);
+  c.setAttribute('xmlns',NS);c.setAttribute('width',W);c.setAttribute('height',vb.height+HH);
+  c.setAttribute('viewBox','0 0 '+W+' '+(vb.height+HH));
   return '<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(c);
 }
 svgBtn.addEventListener('click',()=>{
