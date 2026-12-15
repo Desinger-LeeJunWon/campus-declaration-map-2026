@@ -159,6 +159,9 @@ button.rw{width:100%;border:0;border-bottom:.5px solid var(--line);border-radius
 .switch button[aria-checked="true"] i{background:var(--ink)}
 .switch button[aria-checked="true"] i::after{left:16px}
 .switch small{color:var(--muted);font-size:11.5px}
+.dl{margin:0 0 6px}
+.dl button{padding:4px 10px;border:.5px solid var(--ink);border-radius:0;background:var(--surface);font:600 11px var(--mono);letter-spacing:-.04em;color:inherit;cursor:pointer}
+.dl button:hover{background:var(--ink);color:var(--surface)}
 .map svg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto}
 .map svg.all{max-width:none}
 .hex{cursor:pointer;transition:opacity .15s;transform-box:fill-box;transform-origin:center}
@@ -253,6 +256,7 @@ svg.all .lbl{font-size:11.5px}
   </div>
   <div class="map" id="mapBox">
     <div class="switch"><button type="button" id="sw" role="switch" aria-checked="true"><i></i>전체 대학 지도</button><small id="swNote"></small><button type="button" id="dotSw" class="newkey" role="switch" aria-checked="true"><i></i><b></b>첫 선언이 나온 지 24시간이 안 된 대학</button></div>
+    <div class="dl"><button type="button" id="svgBtn">지도 SVG 내려받기</button></div>
     <svg id="map" role="group" aria-label="대학별 시국선언 육각 지도"></svg>
     <div class="tip" id="tip"></div>
   </div>
@@ -1053,6 +1057,31 @@ chart.addEventListener('pointerup',()=>{drag=false});
 let rz=null;if(window.ResizeObserver)new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(chart.clientWidth-chartW)>2){buildChart();panels()}},120)}).observe(chart);
 // 익명 시국선언 숨기기: 개인 명의 가운데 익명으로 낸 선언을 집계와 지도에서 뺀다
 const anonChk=document.getElementById('anonChk');anonChk.checked=true;document.getElementById('anonN').textContent=Object.values(U).filter(u=>u.list.some(isAnon)).length+'곳, '+S.filter(isAnon).length+'건';
+// 지금 보이는 지도를 SVG 파일로 내려받는다. 스타일시트 없이도 열리도록 계산된 스타일을 요소마다 적어 넣는다
+function mapSVG(){
+  const P=['fill','fill-opacity','stroke','stroke-width','stroke-opacity','stroke-linejoin','stroke-linecap','stroke-dasharray','opacity','font-family','font-size','font-weight','letter-spacing','text-anchor','dominant-baseline','paint-order'];
+  const FONT=['font-family','font-size','font-weight','letter-spacing','text-anchor','dominant-baseline'];
+  const DEF={fill:'rgb(0, 0, 0)','fill-opacity':'1',stroke:'none','stroke-width':'1px','stroke-opacity':'1','stroke-linejoin':'miter','stroke-linecap':'butt','stroke-dasharray':'none',opacity:'1','letter-spacing':'normal','text-anchor':'start','dominant-baseline':'auto','paint-order':'normal'};
+  const c=svg.cloneNode(true),src=svg.querySelectorAll('*'),dst=c.querySelectorAll('*'),rm=[];
+  src.forEach((e,i)=>{const cs=getComputedStyle(e),d=dst[i];
+    if(e===selRing||cs.display==='none'||cs.visibility==='hidden'){rm.push(d);return}
+    const tag=e.tagName.toLowerCase(),grp=tag==='g',txt=tag==='text'||tag==='tspan';
+    const st=P.filter(k=>grp?k==='opacity':txt||!FONT.includes(k)).map(k=>{const v=cs.getPropertyValue(k);return v&&v!==DEF[k]?k+':'+v:''}).filter(Boolean).join(';');
+    if(st)d.setAttribute('style',st);else d.removeAttribute('style');
+    ['class','tabindex','role','aria-label','data-id'].forEach(k=>d.removeAttribute(k))});
+  rm.forEach(d=>d.remove());
+  const vb=svg.viewBox.baseVal;
+  ['id','class','role','aria-label','style'].forEach(k=>c.removeAttribute(k));
+  c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',vb.width);c.setAttribute('height',vb.height);
+  c.setAttribute('viewBox','0 0 '+vb.width+' '+vb.height);
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(c);
+}
+svgBtn.addEventListener('click',()=>{
+  const d=new Date(T+9*36e5),z=n=>String(n).padStart(2,'0');
+  const name='campus-declaration-map-'+d.getUTCFullYear()+z(d.getUTCMonth()+1)+z(d.getUTCDate())+'-'+z(d.getUTCHours())+z(d.getUTCMinutes())+'.svg';
+  const url=URL.createObjectURL(new Blob([mapSVG()],{type:'image/svg+xml'})),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 const capS=()=>{tSc.textContent=hideAnon?'선언(익명 미포함)':'선언(익명 포함)'};capS();
 anonChk.addEventListener('change',()=>{hideAnon=anonChk.checked;capS();legendN();buildChart();applyTime(false);paint();select(selId)});
 const dotSw=document.getElementById('dotSw');
