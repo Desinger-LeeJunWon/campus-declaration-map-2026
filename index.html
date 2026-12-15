@@ -280,7 +280,7 @@ svg.all .lbl{font-size:11.5px}
   </div>
 </div>
 <footer class="foot">
-  <p class="stance">특정 정치적 입장을 지지하거나 반대하지 않습니다. 대학가 시국선언이 확산된 과정을 시간순으로 기록합니다.</p>
+  <p class="stance">특정 정치적 입장을 지지하거나 반대하지 않습니다. 대학가 시국선언이 확산된 과정을 시간순으로 기록합니다.<i id="egg" hidden aria-hidden="true" style="font-style:normal;font-size:9px;opacity:.5;margin-left:3px">🤺</i></p>
   <div><span class="cap">최종 데이터 업데이트</span><b>2026년 12월 15일 15:45</b></div>
   <div><span class="cap">만든 사람</span><a href="https://www.instagram.com/designer_junwon/" target="_blank" rel="noopener">Instagram @designer_junwon</a></div>
   <div><span class="cap">연락처</span><a href="mailto:june12630@gmail.com">june12630@gmail.com</a></div>
@@ -969,6 +969,7 @@ function applyTime(pop){let nu=0;
 function paint(){for(const id in cur){const n=cur[id];n.el.classList.toggle('dim',filter>=0&&!(n.d&&n.d.cnt[filter]))}
   const u=cur[selId];selRing.setAttribute('points',shown(u)?hexPts(u.cx,u.cy,R-1.5):'')}
 function select(id){
+  egg.hidden=!(id==='snu'||id==='ssu');
   selId=id;const n=cur[id],d=n.d;paint();
   const mk=mini(28,j=>d&&d.cnt[j]?'var(--s'+(j+1)+')':'var(--off)');
   document.getElementById('dName').innerHTML=mk+'<span>'+esc(n.n)+'</span>';
