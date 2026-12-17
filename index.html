@@ -40,6 +40,79 @@ a{color:inherit;text-underline-offset:3px;text-decoration-thickness:.5px}
 .tag,#dMeta,.rw span,.legend small,.log time,.time .note,.ticks,.rnum,#chart text{letter-spacing:-.04em}
 .cap{font:500 10px var(--mono);letter-spacing:-.04em;color:var(--muted);text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 디자이너의 변: 왼쪽에 카토그램 예시가 고정되고 오른쪽 글을 읽는 위치에 따라 그림이 바뀐다 */
+.notebtn{appearance:none;border:0;background:none;padding:0;margin:0;font:600 10.5px var(--mono);letter-spacing:-.04em;color:var(--ink);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:.5px}
+.notebtn:hover{text-decoration-thickness:1.5px}
+.notebtn:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
+dialog.note{width:min(1120px,calc(100vw - 32px));height:min(88vh,860px);max-height:none;padding:0;border:0;border-top:2.5px solid var(--ink);background:var(--surface);color:var(--ink);box-shadow:0 18px 60px rgba(0,0,0,.28);overflow:hidden}
+dialog.note[open]{display:flex;flex-direction:column}
+dialog.note::backdrop{background:rgba(0,0,0,.42)}
+.note-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 28px 12px;border-bottom:.5px solid var(--line);flex:none}
+.note-head h2{margin:0;font-size:30px;line-height:1.1;font-weight:200;letter-spacing:-.05em}
+.note-head h2 b{font-weight:800}
+.note-x{appearance:none;border:0;background:none;padding:4px 0;font:500 10.5px var(--mono);letter-spacing:-.04em;color:var(--muted);cursor:pointer}
+.note-x:hover{color:var(--ink)}
+.note-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.note-fig{position:relative;min-height:0;border-right:.5px solid var(--line);display:flex;flex-direction:column}
+.nf-stage{position:relative;flex:1;min-height:0}
+.nf{position:absolute;inset:18px 22px 8px;opacity:0;transition:opacity .35s ease;pointer-events:none;display:flex;gap:14px;align-items:stretch;justify-content:center}
+.nf.on{opacity:1}
+.nf svg{display:block;width:100%;height:100%;min-width:0;min-height:0}
+.nf-col{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.nf-col svg{flex:1}
+.nf-col small,.nf-cell small{flex:none;padding-top:6px;font:500 10.5px var(--mono);letter-spacing:-.04em;color:var(--muted);text-align:center}
+.nf-col small b,.nf-cell small b{color:var(--ink);font-weight:700}
+.nf-grid{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px 14px}
+.nf-cell{min-width:0;min-height:0;display:flex;flex-direction:column}
+.nf-cell svg{flex:1}
+.nf-empty{fill:none;stroke:var(--line);stroke-width:1.6}
+.nf-ink{fill:var(--ink);stroke:var(--surface);stroke-width:2}
+.nf-w{stroke:var(--surface);stroke-width:1.4;stroke-linejoin:round}
+.nf-core{fill:var(--surface);stroke:none}
+.nf-dot{fill:var(--ink);fill-opacity:.5}
+.nf-dot0{fill:none;stroke:var(--muted);stroke-width:.9}
+.nf-t{font:500 11px var(--mono);letter-spacing:-.04em;fill:var(--ink)}
+.nf-t.m{fill:var(--muted)}
+.nf-list{flex:1;min-width:0;align-self:center;max-height:100%;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.nf-list div{display:grid;grid-template-columns:5.2em 9em 1fr;gap:10px;padding:5px 0;border-bottom:.5px solid var(--line);font-size:11.5px;line-height:1.35;font-weight:300;letter-spacing:-.02em;white-space:nowrap}
+.nf-list div span{overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.nf-list div span:first-child{color:var(--muted)}
+.nf-list div span:nth-child(2){font-weight:600}
+.nf-word{flex:1;align-self:center;text-align:center}
+.nf-word strong{display:block;font-size:clamp(88px,13vw,150px);line-height:1;font-weight:200;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.nf-word del,.nf-word ins{display:block;text-decoration:none;font-size:19px;letter-spacing:-.04em;margin-top:10px}
+.nf-word del{color:var(--muted);font-weight:300;text-decoration:line-through;text-decoration-thickness:1px}
+.nf-word ins{font-weight:700}
+.nf-word em{display:block;margin-top:16px;font:400 11px var(--mono);font-style:normal;letter-spacing:-.04em;color:var(--muted)}
+.nf-cap{flex:none;display:flex;justify-content:space-between;gap:12px;padding:8px 22px 12px;font:500 10.5px var(--mono);letter-spacing:-.04em;color:var(--muted);border-top:.5px solid var(--line);font-variant-numeric:tabular-nums}
+.note-body{min-height:0;overflow-y:auto;padding:0 28px;scroll-behavior:smooth}
+.note-body section{padding:26px 0 10px;min-height:27vh;box-sizing:border-box;opacity:.32;transition:opacity .3s ease}
+.note-body section.on{opacity:1}
+.note-body section:first-child{padding-top:30px}
+.note-body section:last-child{padding-bottom:34vh}
+.note-body p{margin:0 0 10px;font-size:14.5px;line-height:1.8;font-weight:300;word-break:keep-all}
+.note-body p b{font-weight:700}
+.note-sign{margin-top:26px;padding-top:12px;border-top:.5px solid var(--line);display:flex;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;font:400 10.5px var(--mono);letter-spacing:-.04em;color:var(--muted)}
+.note-sign b{color:var(--ink);font-weight:600}
+.note-sign a{color:inherit}
+@media (max-width:820px){
+ dialog.note{height:min(92vh,900px)}
+ .note-head{padding:16px 18px 10px}.note-head h2{font-size:24px}
+ .note-main{grid-template-columns:1fr;grid-template-rows:42% minmax(0,1fr)}
+ .note-fig{border-right:0;border-bottom:.5px solid var(--line)}
+ .nf{inset:10px 14px 4px;gap:10px}
+ .nf-cap{padding:6px 14px 8px}
+ .note-body{padding:0 18px}.note-body p{font-size:13.5px}
+ .note-body section{padding:18px 0 6px;min-height:17vh}
+ .nf-word strong{font-size:84px}.nf-word del,.nf-word ins{font-size:16px;margin-top:6px}
+ .nf-list div{grid-template-columns:4.6em 7.5em 1fr;font-size:10.5px;padding:4px 0}
+}
+@media (prefers-reduced-motion:reduce){.nf,.note-body section{transition:none}.note-body{scroll-behavior:auto}}
+
+.note-h{margin:0 0 12px;font:600 10.5px var(--mono);letter-spacing:-.04em;color:var(--muted)}
+.note-prompts{list-style:none;margin:14px 0 0;padding:0;border-top:.5px solid var(--line)}
+.note-prompts li{padding:9px 0;border-bottom:.5px solid var(--line);font-size:13px;line-height:1.55;font-weight:500;letter-spacing:-.02em;word-break:keep-all}
+@media (max-width:820px){.note-prompts li{font-size:12.5px;padding:8px 0}}
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RJ840MP6P9"></script>
@@ -73,7 +146,7 @@ header h1 b{font-weight:900;letter-spacing:-.05em}
 .basis{margin:10px 0 0;padding-top:8px;border-top:.5px solid var(--line);color:var(--muted);font-size:11.5px;line-height:1.55;word-break:keep-all}
 </style>
 <div class="wrap">
-<div class="bar"><span><b>조희대 대법원장 탄핵소추 이후</b> 대학가 시국선언 기록</span><span>최종 데이터 업데이트 <b>2026년 12월 17일 16:45</b> (한국 시간)</span></div>
+<div class="bar"><span><b>조희대 대법원장 탄핵소추 이후</b> 대학가 시국선언 기록</span><button type="button" class="notebtn" id="noteBtn" aria-haspopup="dialog">읽는 법</button><span>최종 데이터 업데이트 <b>2026년 12월 17일 16:45</b> (한국 시간)</span></div>
 <header>
   <div>
     <h1>대학<b>시국선언</b>지도</h1>
@@ -1204,6 +1277,118 @@ sw.addEventListener('click',()=>switchMode(mode==='all'?'some':'all'));
 buildChart();
 let saved=null;try{saved=localStorage.getItem('hexmap-mode')}catch(e){}
 setMode(saved==='some'?'some':'all');
+</script>
+<dialog class="note" id="note" aria-labelledby="noteTitle">
+  <div class="note-head"><h2 id="noteTitle">읽는 <b>법</b></h2><button type="button" class="note-x" id="noteX">닫기</button></div>
+  <div class="note-main">
+    <div class="note-fig" id="noteFig" aria-hidden="true">
+      <div class="nf-stage" id="nfStage"></div>
+      <div class="nf-cap"><span id="nfCap"></span><span id="nfStep"></span></div>
+    </div>
+    <div class="note-body" id="noteBody">
+      <section data-fig="full">
+        <p>저는 정치 데이터를 디자이너로서 다룹니다. 이 지도에서 제가 한 일은 기록을 읽을 수 있는 형태로 옮기는 데까지입니다. 어느 지역이 많이 나섰는지, 어느 대학이 조용한지는 평가하지 않습니다. 온라인에서 확인한 건수만으로 판단할 수 있는 일도 아니고, 그 판단은 각 지역과 대학을 잘 아는 분들의 몫이라고 생각합니다.</p>
+      </section>
+      <section data-fig="list">
+        <p>선언문이 하나둘 올라올 때는 표로 정리했습니다. 건수가 늘자 목록으로는 전체가 보이지 않았습니다. 어디에서, 언제, 누가 냈는지를 한 화면에 담으려면 지도가 필요했습니다.</p>
+      </section>
+      <section data-fig="geo">
+        <p>실제 지도 위에 대학을 찍으면 수도권은 겹쳐서 읽히지 않고 지방은 비어 보입니다. 그림만 봐도 서울의 일처럼 읽힙니다. 그래서 대학 한 곳을 같은 크기의 육각형 하나로 그렸습니다.</p>
+        <p>지방자치단체가 인구와 상관없이 저마다 한 자리를 갖듯, 대학 하나하나의 목소리도 같은 크기로 다뤄야 한다고 봤습니다. 큰 대학과 작은 대학, 서울의 대학과 지역의 대학이 화면에서 같은 면적을 차지합니다.</p>
+      </section>
+      <section data-fig="blank">
+        <p>선언이 확인되지 않은 대학은 빈칸으로 남겼습니다. 빈칸이 있어야 채워진 칸의 뜻이 읽힙니다.</p>
+      </section>
+      <section data-fig="wedge">
+        <p>육각형 안은 여섯 조각으로 나눴습니다. 총학생회의 성명과 재학생 한 사람의 대자보는 무게가 다른데, 숫자로 세면 똑같이 한 건이 됩니다. 이 차이를 감추고 싶지 않아서 주체마다 색을 달리했고, 하나씩 켜고 끌 수 있게 했습니다. 익명으로 쓴 글을 처음 화면에서 빼 둔 것도 같은 이유입니다.</p>
+      </section>
+      <section data-fig="word">
+        <p>단어도 디자인의 일부라고 생각합니다. ‘참여 대학’이라고 쓰면 그 대학 전체가 뜻을 모은 것처럼 읽힙니다. 제가 확인한 것은 그 대학에서 학생 명의의 선언이 나왔다는 사실까지입니다. 그래서 ‘선언 확인 대학’이라고 적었습니다.</p>
+      </section>
+      <section data-fig="stance">
+        <p>탄핵소추를 비판하는 선언과 지지하는 선언은 같은 기준으로 확인하고 같은 크기로 그렸습니다. 화면에는 선언을 해석하는 문장을 쓰지 않았습니다.</p>
+      </section>
+      <section data-fig="time">
+        <p>시간축을 둔 것은 결과보다 번져 간 과정을 보여 주고 싶어서입니다. 어느 날 어느 칸이 채워졌는지를 순서대로 볼 수 있습니다.</p>
+      </section>
+      <section data-fig="full2">
+        <p>자료를 찾고 코드를 짜는 일에는 AI의 도움을 받았습니다. 지금은 누구나 자료를 모을 수 있습니다. 무엇을 같은 크기로 놓을지, 무엇을 빈칸으로 둘지, 어떤 단어로 부를지를 정하는 일은 여전히 디자이너에게 남아 있습니다. 이 지도는 그 결정들의 기록입니다.</p>
+      </section>
+      <section data-fig="outro">
+        <h3 class="note-h">디자이너의 회고</h3>
+        <p>많은 관심에 감사드립니다. 특정 방향을 지지한다거나, 메세지를 전달하는 것이 아니라 디자이너의 시각화 작업으로 봐주시면 감사하겠습니다.</p>
+        <p>이 지도가 주목받은 까닭은 <b>정보를 보여 주는 디자인 방식</b>에 있다고 생각합니다.</p>
+        <p>AI는 간단한 서비스와 데이터 아카이빙을 순식간에 만들어 내고, 지금도 기존의 UI/UX 디자인을 빠르게 흡수하고 있습니다. 저도 디자인과 구성의 대부분을 AI에게 맡겼습니다. 이 작업에서 디자이너는 무엇을 이해시킬지 정하는 것이 아니라 무엇을 보여줄 지에 집중하였습니다. <b>전체의 흐름과 추세를 일목요연하게 보여주기 위해 노력</b>한 디자이너의 고민이 잘 전달되었길 바랍니다.</p>
+        <p>디자인 스타일에서 제가 가장 중심에 두고 적은 지시는 <b>UI/UX 규칙을 따른 레퍼런스 대신, 타블로이드판으로 인쇄된 신문의 편집 양식을 구현</b>하라는 것이었습니다. AI는 이 지시에서 흑과 백의 색, 글자와 그리드 선 사이의 뚜렷한 획 대비, 컴포넌트 바깥 여백과 안쪽 여백의 최소화를 추론해 화면에 반영했습니다. <b>지면의 문법을 빌려 온 덕분에 이 지도는 신문 한 면</b>처럼 읽힙니다.</p>
+        <p>AI시대에 데이터를 모으고 정리하는 것은 너무 간단해졌습니다. 디자인도 기존의 잘 만든 문법을 통해 쉽게 구현할 수 있습니다. <b>사람들이 정보를 받아들이는 방식</b>도 변하고 있습니다. 과연 디자이너는 여기서 무슨 역할을 해야하는가 항상 고민하고 있습니다.</p>
+        <p>정보가 쏟아지는 시대에 사실을 때로는 빠르게, 때로는 정확하고 깊게 전달하는 일이 점점 중요해지고 있습니다. 늘 현장에서 사실을 확인해 전해 주시는 언론인분들, 그리고 데이터를 모으고 공개해 주시는 기관과 활동가분들께 감사드립니다.</p>
+        <div class="note-sign"><span><b>이준원</b> 2026년 12월</span><span>제보와 정정 june12630@gmail.com / <a href="https://www.instagram.com/designer_junwon/" target="_blank" rel="noopener">Instagram @designer_junwon</a></span></div>
+      </section>
+    </div>
+  </div>
+</dialog>
+<script>
+const NOTE_GEO={"백석대학교":[36.84,127.18],"한국기술교육대학교":[36.76,127.28],"한서대학교":[36.69,126.58],"호서대학교":[36.74,127.08],"순천향대학교":[36.77,126.93],"선문대학교":[36.8,127.07],"남서울대학교":[36.91,127.14],"나사렛대학교":[36.8,127.12],"국립공주대학교":[36.47,127.14],"공주교육대학교":[36.45,127.12],"건양대학교":[36.19,127.1],"중부대학교":[36.13,127.53],"청운대학교":[36.6,126.67],"한국전통문화대학교":[36.31,126.89],"금강대학교":[36.25,127.22],"충남대학교":[36.37,127.34],"국립한밭대학교":[36.35,127.3],"한남대학교":[36.35,127.42],"대전대학교":[36.34,127.46],"한국과학기술원(KAIST)":[36.37,127.36],"배재대학교":[36.32,127.37],"목원대학교":[36.33,127.34],"우송대학교":[36.34,127.44],"한국침례신학대학교":[36.39,127.33],"대전신학대학교":[36.36,127.43],"서울대학교":[37.46,126.95],"서울사이버대학교":[37.63,127.03],"인덕대학교":[37.63,127.06],"연세대학교":[37.57,126.94],"고려대학교":[37.59,127.03],"서강대학교":[37.55,126.94],"성균관대학교":[37.59,126.99],"한양대학교":[37.56,127.05],"한양사이버대학교":[37.56,127.05],"중앙대학교":[37.51,126.96],"경희대학교":[37.6,127.05],"한국외국어대학교":[37.6,127.06],"서울시립대학교":[37.58,127.06],"건국대학교":[37.54,127.08],"동국대학교":[37.56,127.0],"홍익대학교":[37.55,126.92],"국민대학교":[37.61,127.0],"숭실대학교":[37.5,126.96],"세종대학교":[37.55,127.07],"광운대학교":[37.62,127.06],"명지대학교":[37.58,126.92],"상명대학교":[37.6,126.95],"서울과학기술대학교":[37.63,127.08],"서울교육대학교":[37.49,127.02],"한국체육대학교":[37.52,127.13],"한국예술종합학교":[37.6,127.06],"이화여자대학교":[37.56,126.95],"숙명여자대학교":[37.55,126.97],"성신여자대학교":[37.59,127.02],"덕성여자대학교":[37.65,127.02],"동덕여자대학교":[37.61,127.04],"서울여자대학교":[37.63,127.09],"삼육대학교":[37.64,127.11],"서경대학교":[37.62,127.01],"한성대학교":[37.58,127.01],"성공회대학교":[37.49,126.83],"총신대학교":[37.49,126.97],"장로회신학대학교":[37.55,127.1],"감리교신학대학교":[37.57,126.96],"서울기독대학교":[37.6,126.91],"한국성서대학교":[37.65,127.06],"추계예술대학교":[37.56,126.95],"한국방송통신대학교":[37.58,127.0],"서울한영대학교":[37.5,126.84],"강서대학교":[37.55,126.86],"명지전문대학교":[37.59,126.92],"경희사이버대학교":[37.59,127.06],"한양여자대학교":[37.56,127.05],"동양미래대학교":[37.5,126.87],"전북대학교":[35.85,127.13],"전주대학교":[35.81,127.09],"원광대학교":[35.97,126.96],"국립군산대학교":[35.95,126.68],"우석대학교":[35.92,127.07],"전주교육대학교":[35.81,127.15],"호원대학교":[35.96,126.8],"예수대학교":[35.82,127.13],"한일장신대학교":[35.87,127.2],"예원예술대학교":[35.61,127.28],"가천대학교":[37.45,127.13],"단국대학교":[37.32,127.13],"아주대학교":[37.28,127.05],"경기대학교":[37.3,127.03],"한국항공대학교":[37.6,126.86],"한국공학대학교":[37.34,126.73],"한양대학교 ERICA":[37.3,126.83],"서울신학대학교":[37.49,126.79],"가톨릭대학교":[37.49,126.8],"강남대학교":[37.27,127.13],"용인대학교":[37.23,127.17],"수원대학교":[37.21,126.98],"협성대학교":[37.21,126.95],"한신대학교":[37.19,127.02],"한세대학교":[37.34,126.95],"안양대학교":[37.39,126.92],"성결대학교":[37.38,126.93],"평택대학교":[36.99,127.13],"한경국립대학교":[37.01,127.26],"대진대학교":[37.88,127.16],"차의과학대학교":[37.85,127.16],"신한대학교":[37.74,127.05],"서울장신대학교":[37.39,127.28],"루터대학교":[37.27,127.12],"칼빈대학교":[37.29,127.1],"을지대학교":[37.46,127.17],"아세아연합신학대학교":[37.49,127.49],"수원가톨릭대학교":[37.19,126.96],"화성의과학대학교":[37.2,126.83],"농협대학교":[37.65,126.87],"동아방송예술대학교":[37.01,127.27],"청강문화산업대학교":[37.21,127.43],"대림대학교":[37.4,126.93],"경북대학교":[35.89,128.61],"계명대학교":[35.85,128.49],"대구교육대학교":[35.85,128.59],"대구경북과학기술원(DGIST)":[35.7,128.46],"대구보건대학교":[35.9,128.58],"울산과학기술원(UNIST)":[35.57,129.19],"울산대학교":[35.54,129.26],"울산과학대학교":[35.49,129.41],"충북대학교":[36.63,127.46],"청주대학교":[36.65,127.5],"서원대학교":[36.62,127.47],"청주교육대학교":[36.61,127.48],"한국교원대학교":[36.61,127.36],"국립한국교통대학교":[36.97,127.87],"세명대학교":[37.17,128.2],"극동대학교":[36.97,127.6],"중원대학교":[36.8,127.79],"유원대학교":[36.17,127.78],"가톨릭꽃동네대학교":[36.57,127.33],"한동대학교":[36.1,129.39],"포항공과대학교(POSTECH)":[36.01,129.32],"영남대학교":[35.83,128.75],"대구대학교":[35.9,128.85],"대구가톨릭대학교":[35.91,128.81],"경일대학교":[35.91,128.8],"대구한의대학교":[35.8,128.78],"국립금오공과대학교":[36.15,128.39],"경운대학교":[36.2,128.35],"국립경국대학교":[36.54,128.8],"동국대학교 WISE":[35.86,129.19],"위덕대학교":[35.99,129.21],"신경주대학교":[35.83,129.17],"동양대학교":[36.87,128.53],"김천대학교":[36.14,128.08],"대신대학교":[35.82,128.73],"영남신학대학교":[35.84,128.74],"대구예술대학교":[35.99,128.5],"구미대학교":[36.16,128.37],"한국폴리텍대학 구미캠퍼스":[36.1,128.39],"대전가톨릭대학교":[36.67,127.2],"한국영상대학교":[36.5,127.19],"인하대학교":[37.45,126.65],"인천대학교":[37.38,126.63],"경인교육대학교":[37.54,126.72],"인천가톨릭대학교":[37.63,126.47],"경상국립대학교":[35.15,128.1],"국립창원대학교":[35.24,128.69],"경남대학교":[35.18,128.56],"인제대학교":[35.25,128.9],"영산대학교":[35.43,129.15],"진주교육대학교":[35.18,128.09],"가야대학교":[35.24,128.87],"창신대학교":[35.25,128.6],"부산장신대학교":[35.25,128.9],"전남대학교":[35.18,126.91],"조선대학교":[35.14,126.93],"호남대학교":[35.15,126.77],"광주대학교":[35.11,126.89],"광주교육대학교":[35.16,126.92],"광주과학기술원(GIST)":[35.23,126.84],"광주여자대학교":[35.16,126.8],"남부대학교":[35.21,126.85],"송원대학교":[35.11,126.88],"광신대학교":[35.2,126.9],"호남신학대학교":[35.14,126.91],"강원대학교":[37.87,127.75],"한림대학교":[37.89,127.74],"춘천교육대학교":[37.86,127.75],"가톨릭관동대학교":[37.74,128.88],"상지대학교":[37.37,127.93],"한라대학교":[37.3,127.9],"경동대학교":[38.21,128.59],"한림성심대학교":[37.89,127.74],"국립목포대학교":[34.91,126.44],"국립순천대학교":[34.97,127.48],"국립목포해양대학교":[34.79,126.36],"동신대학교":[35.05,126.72],"초당대학교":[34.99,126.47],"세한대학교":[34.78,126.47],"목포가톨릭대학교":[34.81,126.42],"한국에너지공과대학교":[35.02,126.78],"광주가톨릭대학교":[35.03,126.82],"부산대학교":[35.23,129.08],"국립부경대학교":[35.13,129.1],"국립한국해양대학교":[35.08,129.09],"경성대학교":[35.14,129.1],"동아대학교":[35.12,128.97],"동의대학교":[35.14,129.03],"신라대학교":[35.17,129.0],"동서대학교":[35.15,129.01],"부산외국어대학교":[35.27,129.08],"부산교육대학교":[35.2,129.07],"고신대학교":[35.08,129.06],"동명대학교":[35.12,129.1],"부산가톨릭대학교":[35.24,129.09],"제주한라대학교":[33.48,126.48],"제주대학교":[33.46,126.56],"제주국제대학교":[33.42,126.59]};
+// 디자이너의 변 팝업: 글을 읽는 위치에 맞춰 왼쪽 그림이 바뀐다. 그림은 지도와 같은 데이터로 그 자리에서 그린다
+(()=>{const d=document.getElementById('note'),b=document.getElementById('noteBtn');if(!d||!b)return;
+const body=document.getElementById('noteBody'),stage=document.getElementById('nfStage'),cap=document.getElementById('nfCap'),step=document.getElementById('nfStep');
+const secs=[...body.querySelectorAll('section')],figs={},caps={};let built=false,act=null;
+const real=s=>!isAnon(s),now=()=>Math.min(Date.now(),TMAX);
+// 육각 카토그램 한 장. style: wedge(여섯 조각 색) / ink(선언 확인 대학을 검게), t: 그 시각까지, f: 선언 거르기
+function cart(M,o){o=o||{};const ns=MAPS[M].nodes,mx=Math.max(...ns.map(n=>n.x)),mr=Math.max(...ns.map(n=>n.r));
+  const W=mx*DX+DX+4,H=mr*DY+2*R+4;let a='',z='',cnt=0;
+  ns.forEach(n=>{const cx=n.x*DX+DX/2+2,cy=n.r*DY+R+2;
+    const L=n.d?n.d.list.filter(s=>real(s)&&(o.t==null||s[10]<=o.t)&&(!o.f||o.f(s))):[];
+    if(!L.length){a+='<polygon points="'+hexPts(cx,cy,R-1)+'" class="nf-empty"/>';return}
+    cnt++;
+    if(o.style==='ink'){z+='<polygon points="'+hexPts(cx,cy,R-1)+'" class="nf-ink"/>';return}
+    const c=[0,0,0,0,0,0];L.forEach(s=>c[s[2]]++);
+    z+='<polygon points="'+hexPts(cx,cy,R-1)+'" class="nf-core"/>';
+    for(let i=0;i<6;i++)z+='<path d="'+ringD(cx,cy,-90+60*i,-30+60*i,R-1,RI)+'" fill="'+(c[i]?'var(--s'+(i+1)+')':'var(--off)')+'" class="nf-w"/>'});
+  return {cnt,total:ns.length,svg:'<svg viewBox="0 0 '+W.toFixed(0)+' '+H.toFixed(0)+'" preserveAspectRatio="xMidYMid meet">'+a+z+'</svg>'}}
+// 실제 위치에 찍은 점
+function geo(){const k=Math.cos(36*Math.PI/180),sc=150;let a='',z='';
+  MAPS.all.nodes.forEach(n=>{const g=NOTE_GEO[n.n];if(!g)return;const x=(g[1]-125.7)*k*sc+10,y=(38.75-g[0])*sc+10;
+    const on=n.d&&n.d.list.some(real);
+    if(on)z+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="9" class="nf-dot"/>';else a+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="9" class="nf-dot0"/>'});
+  return '<svg viewBox="0 0 '+((129.7-125.7)*k*sc+20).toFixed(0)+' '+((38.75-33.1)*sc+20).toFixed(0)+'" preserveAspectRatio="xMidYMid meet">'+a+z+'</svg>'}
+const fmtD=ms=>{const t=new Date(ms+9*3600e3);return (t.getUTCMonth()+1)+'월 '+t.getUTCDate()+'일'};
+const col=(svg,label)=>'<div class="nf-col">'+svg+'<small>'+label+'</small></div>';
+function build(){
+  const add=(k,html,c)=>{const e=document.createElement('div');e.className='nf';e.innerHTML=html;stage.appendChild(e);figs[k]=e;caps[k]=c};
+  const full=cart('all'),ink=cart('all',{style:'ink'});
+  add('full',full.svg,'전체 대학 '+full.total+'곳을 같은 크기의 육각형으로 놓은 카토그램');
+  // 목록: 실제 기록을 시간순으로
+  const rows=S.filter(real).slice().sort((p,q)=>p[10]-q[10]);
+  add('list','<div class="nf-list">'+rows.slice(0,26).map(s=>'<div><span>'+fmtD(s[10])+'</span><span>'+esc(U[s[0][0]].n)+'</span><span>'+esc(s[1])+'</span></div>').join('')+'</div>',
+    '시간순으로 적은 목록의 앞부분. 전체는 '+rows.length+'줄');
+  add('geo',col(geo(),'실제 위치에 찍은 점')+col(ink.svg,'같은 크기의 육각형'),'같은 대학 '+full.total+'곳, 같은 선언. 검은 쪽이 선언 확인 대학');
+  add('blank',ink.svg,'채워진 칸 '+ink.cnt+' / 빈칸 '+(ink.total-ink.cnt));
+  // 여섯 조각: 큰 육각형 하나와 이름표
+  let w='<svg viewBox="-210 -150 420 300" preserveAspectRatio="xMidYMid meet">';
+  for(let i=0;i<6;i++){const m=-60+60*i,p=XY(0,0,m,132),q=XY(0,0,m,96);
+    w+='<path d="'+ringD(0,0,-90+60*i,-30+60*i,90,54)+'" fill="var(--s'+(i+1)+')" class="nf-w"/>';
+    w+='<line x1="'+q[0].toFixed(1)+'" y1="'+q[1].toFixed(1)+'" x2="'+XY(0,0,m,112)[0].toFixed(1)+'" y2="'+XY(0,0,m,112)[1].toFixed(1)+'" stroke="var(--ink)" stroke-width=".7"/>';
+    w+='<text x="'+p[0].toFixed(1)+'" y="'+(p[1]+4).toFixed(1)+'" text-anchor="'+(Math.abs(p[0])<8?'middle':p[0]>0?'start':'end')+'" class="nf-t">'+esc(CATS[i].k)+'</text>'}
+  add('wedge',w+'</svg>','육각형 하나가 대학 한 곳. 조각 하나가 선언을 낸 주체 하나');
+  add('word','<div class="nf-word"><strong>'+ink.cnt+'</strong><del>참여 대학</del><ins>선언 확인 대학</ins><em>학생 명의의 선언이 한 건 이상 확인된 대학</em></div>','숫자 옆에 붙이는 단어');
+  const s0=cart('all',{style:'ink',f:s=>s[11]===0}),s1=cart('all',{style:'ink',f:s=>s[11]===1});
+  add('stance',col(s0.svg,STN[0]+' <b>'+s0.cnt+'곳</b>')+col(s1.svg,STN[1]+' <b>'+s1.cnt+'곳</b>'),'두 입장을 같은 칸, 같은 크기로');
+  const ts=['2026-12-11T00:00:00+09:00','2026-12-12T00:00:00+09:00','2026-12-14T00:00:00+09:00'].map(x=>Date.parse(x)-1).concat(now());
+  add('time','<div class="nf-grid">'+ts.map((t,i)=>{const c=cart('all',{style:'ink',t});return '<div class="nf-cell">'+c.svg+'<small>'+fmtD(t)+(i<3?' 자정까지':' 지금')+' <b>'+c.cnt+'곳</b></small></div>'}).join('')+'</div>','칸이 채워진 순서');
+  figs.full2=figs.full;caps.full2='이 지도는 그 결정들의 기록입니다';figs.outro=figs.full;caps.outro='대학시국선언지도';
+  built=true}
+function show(i){const k=secs[i].dataset.fig;if(act===i)return;act=i;
+  secs.forEach((s,j)=>s.classList.toggle('on',j===i));
+  Object.values(figs).forEach(e=>e.classList.remove('on'));figs[k].classList.add('on');
+  cap.textContent=caps[k];step.textContent=(i+1)+' / '+secs.length}
+function track(){const top=body.getBoundingClientRect().top,line=body.clientHeight*.36;let i=0;
+  secs.forEach((s,j)=>{if(s.getBoundingClientRect().top-top<=line)i=j});show(i)}
+body.addEventListener('scroll',track,{passive:true});
+secs.forEach((s,j)=>s.addEventListener('click',()=>{const y=s.offsetTop-body.clientHeight*.2;body.scrollTo({top:Math.max(0,y)})}));
+b.addEventListener('click',()=>{if(d.showModal)d.showModal();else d.setAttribute('open','');if(!built)build();body.scrollTop=0;act=null;show(0)});
+document.getElementById('noteX').addEventListener('click',()=>d.close());
+d.addEventListener('click',e=>{if(e.target===d)d.close()})})();
 </script>
 </body>
 </html>
