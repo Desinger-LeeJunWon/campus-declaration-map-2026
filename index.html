@@ -1122,7 +1122,7 @@ CATS.forEach((c,i)=>{
 });
 const asmBtn=document.createElement('button');asmBtn.type='button';asmBtn.setAttribute('role','switch');asmBtn.setAttribute('aria-checked','true');
 asmBtn.title='학생총회가 열렸거나 열릴 예정인 대학';
-asmBtn.innerHTML='<svg width="30" height="30" viewBox="-17 -17 34 34" aria-hidden="true"><polygon points="'+hexPts(0,0,15)+'" fill="var(--off)"/><polygon points="'+hexPts(0,0,8.5)+'" fill="#8b0029"/></svg><span>학생총회</span><small></small><i></i>';
+asmBtn.innerHTML='<svg width="30" height="30" viewBox="-17 -17 34 34" aria-hidden="true"><polygon points="'+hexPts(0,0,15)+'" fill="var(--off)"/><polygon points="'+hexPts(0,0,8.5)+'" fill="var(--ink)"/></svg><span>학생총회</span><small></small><i></i>';
 asmBtn.addEventListener('click',()=>{asmOn=!asmOn;asmBtn.setAttribute('aria-checked',asmOn);applyTime(false);paint();select(selId)});
 lg.appendChild(asmBtn);
 function asmN(){const v=Object.keys(ASM).map(k=>{const a=ASM[k];return a.held&&a.held<=T?2:a.plan&&a.ann<=T?1:0}),h=v.filter(x=>x===2).length,p=v.filter(x=>x===1).length;asmBtn.querySelector('small').textContent='열림 '+h+'곳 / 예정 '+p+'곳'}
