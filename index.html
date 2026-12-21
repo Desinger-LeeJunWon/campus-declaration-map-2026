@@ -11,7 +11,7 @@
 <meta property="og:title" content="대학시국선언지도">
 <meta property="og:description" content="조희대 대법원장 탄핵소추 이후 대학가에서 나온 시국선언을 모은 지도입니다. 대학 한 곳을 카토그램 하나로 놓고, 선언이 확산된 과정을 시간순으로 기록합니다.">
 <meta property="og:url" content="https://desinger-leejunwon.github.io/campus-declaration-map-2026/">
-<meta property="og:image" content="https://desinger-leejunwon.github.io/campus-declaration-map-2026/og.png?v=202612211520">
+<meta property="og:image" content="https://desinger-leejunwon.github.io/campus-declaration-map-2026/og.png?v=202612211655">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="대학시국선언지도. 전국 대학을 카토그램으로 놓은 지도.">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="대학시국선언지도">
 <meta name="twitter:description" content="조희대 대법원장 탄핵소추 이후 대학가에서 나온 시국선언을 모은 지도입니다. 대학 한 곳을 카토그램 하나로 놓고, 선언이 확산된 과정을 시간순으로 기록합니다.">
-<meta name="twitter:image" content="https://desinger-leejunwon.github.io/campus-declaration-map-2026/og.png?v=202612211520">
+<meta name="twitter:image" content="https://desinger-leejunwon.github.io/campus-declaration-map-2026/og.png?v=202612211655">
 
 <meta name="claude:search" content="조희대 대법원장 탄핵소추와 관련해 시국선언문을 낸 대학을 육각형 하나씩으로 놓은 육각 카토그램 지도. 가는 글꼴과 촘촘한 괘선으로 짠 고밀도 인포그래픽 화면으로, 시간대별 누적 그래프와 시간당 선언 막대, 시도별 선언 확인 표, 선언 기록 목록이 지도와 함께 움직인다. 시간 슬라이더와 재생 버튼으로 선언이 늘어나는 과정을 보고, 대학을 누르면 선언 목록과 원문 링크가 나온다. 헥스맵, 벌집 지도, 타임라인, 대시보드.">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
@@ -146,7 +146,7 @@ header h1 b{font-weight:900;letter-spacing:-.05em}
 .basis{margin:10px 0 0;padding-top:8px;border-top:.5px solid var(--line);color:var(--muted);font-size:11.5px;line-height:1.55;word-break:keep-all}
 </style>
 <div class="wrap">
-<div class="bar"><span><b>조희대 대법원장 탄핵소추 이후</b> 대학가 시국선언 기록</span><button type="button" class="notebtn" id="noteBtn" aria-haspopup="dialog">읽는 법</button><span>최종 데이터 업데이트 <b>2026년 12월 21일 15:20</b> (한국 시간)</span></div>
+<div class="bar"><span><b>조희대 대법원장 탄핵소추 이후</b> 대학가 시국선언 기록</span><button type="button" class="notebtn" id="noteBtn" aria-haspopup="dialog">읽는 법</button><span>최종 데이터 업데이트 <b>2026년 12월 21일 16:55</b> (한국 시간)</span></div>
 <header>
   <div>
     <h1>대학<b>시국선언</b>지도</h1>
@@ -182,13 +182,18 @@ header h1 b{font-weight:900;letter-spacing:-.05em}
 #chart .unk{fill-opacity:.3}
 #chart .future{fill:var(--surface);opacity:.8}
 #chart .cursor{stroke:var(--ink);stroke-width:1}
+#chart .am{stroke-width:1.4}
+#chart .aspan{stroke-width:2;stroke-linecap:round}
+#chart .ag{cursor:pointer}
+#chart .ag text{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:2.5px}
+#chart .ag:hover text{text-decoration:underline}
 .time input[type=range]{width:100%;margin:0;accent-color:var(--ink);height:16px}
 .ticks{position:relative;height:16px;font:400 9.5px var(--mono);color:var(--muted)}
 .ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
 </style>
 <section class="time" id="timeBox">
-  <div class="row"><button type="button" id="play">▶ 재생</button><span class="spd" id="spd" role="group" aria-label="재생 속도"><button type="button" data-v="1" aria-pressed="true">1배</button><button type="button" data-v="1.5" aria-pressed="false">1.5배</button><button type="button" data-v="2" aria-pressed="false">2배</button></span><output id="tLbl" for="tl"></output><span class="cap">누적 선언 확인 대학과 시간당 선언 건수</span><span class="note" id="chartNote"></span><input type="datetime-local" id="dt" aria-label="날짜와 시각 직접 고르기" step="600"></div>
+  <div class="row"><button type="button" id="play">▶ 재생</button><span class="spd" id="spd" role="group" aria-label="재생 속도"><button type="button" data-v="1" aria-pressed="true">1배</button><button type="button" data-v="2" aria-pressed="false">2배</button><button type="button" data-v="4" aria-pressed="false">4배</button></span><output id="tLbl" for="tl"></output><span class="cap">누적 선언 확인 대학과 시간당 선언 건수</span><span class="note" id="chartNote"></span><input type="datetime-local" id="dt" aria-label="날짜와 시각 직접 고르기" step="600"></div>
   <svg id="chart" role="img" aria-label="시간대별 누적 선언 확인 대학 수와 시간당 선언 건수"></svg>
   <input type="range" id="tl" min="0" step="10" aria-label="시간 이동">
   <div class="ticks" id="ticks"></div>
@@ -286,6 +291,18 @@ button.rw{width:100%;border:0;border-bottom:.5px solid var(--line);border-radius
 .hex.none .wg{display:none}
 .hex.gone{display:none}
 .hex.pop{animation:pop .6s ease-out}
+.rise .top,.rise .ring{transform-box:fill-box;transform-origin:center}
+.hex.asmpop.asmp .rise .top{animation:asmcore .9s cubic-bezier(.2,1.5,.4,1)}
+.hex.asmpop.asm .rise .top{animation:asmcoreh .9s cubic-bezier(.2,1.5,.4,1)}
+.hex.asmpop.asm .lbl{animation:none;transform:translateY(-8px)}
+.hex.asm .lbl,.hex.asm .rise .top{animation-delay:-1.3s}
+@keyframes asmcore{0%{transform:scale(0)}55%{transform:scale(1.45)}100%{transform:scale(1)}}
+@keyframes asmcoreh{0%{transform:translateY(0) scale(0)}55%{transform:translateY(-8px) scale(1.3)}100%{transform:translateY(-8px) scale(1)}}
+.rise .ring{display:none;fill:none;stroke:var(--asm,#111);stroke-width:2}
+.hex.asmpop .rise .ring{display:inline;animation:asmring .9s ease-out forwards}
+.hex.asmpop .rise .ring.r2{animation-delay:.2s}
+@keyframes asmring{0%{transform:scale(.35);opacity:1}100%{transform:scale(.98);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hex.asmpop .rise .top,.hex.asmpop .rise .ring{animation:none}}
 @keyframes pop{0%{transform:scale(.55)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
 .hex.born{animation:born .45s ease-out}
 @keyframes born{0%{transform:scale(0);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
@@ -394,7 +411,7 @@ svg.all .lbl{font-size:11.5px}
 </div>
 <footer class="foot">
   <p class="stance">특정 정치적 입장을 지지하거나 반대하지 않습니다. 대학가 시국선언이 확산된 과정을 시간순으로 기록합니다.<i id="egg" hidden aria-hidden="true" style="font-style:normal;font-size:9px;opacity:.5;margin-left:3px">🤺</i></p>
-  <div><span class="cap">최종 데이터 업데이트</span><b>2026년 12월 21일 15:20</b></div>
+  <div><span class="cap">최종 데이터 업데이트</span><b>2026년 12월 21일 16:55</b></div>
   <div><span class="cap">만든 사람</span><a href="https://www.instagram.com/designer_junwon/" target="_blank" rel="noopener">Instagram @designer_junwon</a></div>
   <div><span class="cap">연락처</span><a href="mailto:june12630@gmail.com">june12630@gmail.com</a></div>
   <div><span class="cap">방문 통계</span><span>방문 통계를 위해 Google Analytics를 사용합니다</span></div>
@@ -1159,7 +1176,7 @@ function draw(){
     if(d&&ASM[n.id]){const h=8,r=RI*.94,v=k=>XY(cx,cy,-90+60*k,r),u=k=>{const p=v(k);return [p[0],p[1]-h]},f=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),gr=el('g',{class:'rise'},g);g.style.setProperty('--asm',ASM[n.id].c);
       el('polygon',{class:'fr',points:f([u(1),u(2),u(3),v(3),v(2),v(1)])},gr);
       el('polygon',{class:'fl',points:f([u(3),u(4),u(5),v(5),v(4),v(3)])},gr);
-      el('polygon',{class:'top',points:hexPts(cx,cy,r)},gr)}
+      el('polygon',{class:'top',points:hexPts(cx,cy,r)},gr);el('polygon',{class:'ring',points:hexPts(cx,cy,RI)},gr);el('polygon',{class:'ring r2',points:hexPts(cx,cy,RI)},gr)}
     const t=el('text',{class:'lbl',x:cx,y:cy},g),lh=mode==='all'?12.5:11;
     n.s.forEach((ln,j)=>{el('tspan',{x:cx,dy:j?lh:(n.s.length>1?-lh/2+3.5:3.5)},t).textContent=ln});
     el('polygon',{class:'edge',points:hexPts(cx,cy,R),'pointer-events':'all'},g);
@@ -1214,7 +1231,7 @@ function applyTime(pop){let nu=0;
       n.el.classList.toggle('none',!on);
       if(on&&!was&&pop){n.el.classList.add('pop');setTimeout(()=>n.el.classList.remove('pop'),650)}
     }
-    {const st=on?asmState(id):0;n.el.classList.toggle('asm',st===2);n.el.classList.toggle('asmp',st===1)}
+    {const st=on?asmState(id):0,pv=n.ast||0;n.el.classList.toggle('asm',st===2);n.el.classList.toggle('asmp',st===1);if(pop&&st>pv){n.el.classList.remove('asmpop');void n.el.getBoundingClientRect();n.el.classList.add('asmpop');clearTimeout(n.apt);n.apt=setTimeout(()=>n.el.classList.remove('asmpop'),950)}n.ast=st}
     if(n.dot){const ref=Math.min(T,Date.now());n.dot.style.display=on&&d.first<=ref&&d.first>ref-DAY?'':'none'}
     for(let i=0;i<6;i++){n.w[i].setAttribute('fill',d.cnt[i]?`var(--s${i+1})`:'var(--off)');n.c[i].textContent=d.cnt[i]>1?d.cnt[i]:''}}
   document.getElementById('tU').textContent=nu;
@@ -1257,7 +1274,7 @@ playBtn.addEventListener('click',()=>{if(playing){stop();return}
 // 재생 속도: 한 번에 10분씩 나아가는 간격을 줄여서 빠르게 한다
 let speed=1;
 const quiet=()=>!S.some(s=>s[0].length&&ok(s)&&s[10]>T-10*60000&&s[10]<=T+30*60000);
-function run(){clearTimeout(playing);const tick=()=>{if(T>=TMAX){stop();return}const q=quiet();setT(Math.min(TMAX,T+(q?20:10)*60000),true);playing=setTimeout(tick,(q?45:90)/speed)};playing=setTimeout(tick,90/speed)}
+function run(){clearTimeout(playing);const tick=()=>{if(T>=TMAX){stop();return}const q=quiet(),m=speed*2;setT(Math.min(TMAX,T+(q?20:10)*Math.max(1,m/4)*60000),true);playing=setTimeout(tick,(q?45:90)/Math.min(m,4))};playing=setTimeout(tick,90/speed)}
 document.getElementById('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.v;[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===b));if(playing)run()});
 // ── 왼쪽 표, 기록 목록, 시간축 그래프
 const sidoBox=document.getElementById('sido'),catBox=document.getElementById('cats'),logBox=document.getElementById('log');
@@ -1284,43 +1301,57 @@ function panels(){
   const cx=chartX(T);if(chartCursor){chartCursor.setAttribute('x1',cx);chartCursor.setAttribute('x2',cx);chartFuture.setAttribute('x',cx);chartFuture.setAttribute('width',Math.max(0,chartW-cx))}
 }
 const chart=document.getElementById('chart');let chartW=0,chartCursor=null,chartFuture=null;
-const chartX=t=>(t-TMIN)/(TMAX-TMIN)*chartW;
+const BIN=3*3600e3,DAYMS=24*3600e3,CMAX=Math.ceil((Math.max(TMAX,...Object.values(ASM).map(a=>a.plan||0))+9*3600e3+1)/DAYMS)*DAYMS-9*3600e3;
+const chartX=t=>(t-TMIN)/(CMAX-TMIN)*chartW;
+{const w=((TMAX-TMIN)/(CMAX-TMIN)*100)+'%';document.getElementById('tl').style.width=w;document.getElementById('ticks').style.width=w}
 function buildChart(){
   chartW=chart.clientWidth||900;const H=150,y0=14,y1=74,y2=90,y3=140,HR=3600e3;
   chart.setAttribute('viewBox','0 0 '+chartW+' '+H);chart.textContent='';
   // 6시간 눈금과 날짜 경계
-  for(let t=TMIN;t<=TMAX;t+=6*HR){const x=chartX(t),h=new Date(t+9*HR).getUTCHours();
+  for(let t=TMIN;t<=CMAX;t+=6*HR){const x=chartX(t),h=new Date(t+9*HR).getUTCHours();
     el('line',{class:h===0?'day':'grid',x1:x,x2:x,y1:h===0?0:y0,y2:y3},chart);
     if(h===0){const tx=el('text',{class:'em',x:x+4,y:9},chart);tx.textContent='12월 '+new Date(t+9*HR).getUTCDate()+'일'}}
   el('line',{class:'grid',x1:0,x2:chartW,y1:y1,y2:y1},chart);el('line',{class:'day',x1:0,x2:chartW,y1:y3,y2:y3},chart);
   // 위: 누적 참여 대학(계단선)
   const SS=S.filter(ok),firsts=Object.values(U).filter(u=>u.list.some(ok)).map(u=>Math.min(...u.list.filter(ok).map(s=>s[10]))).sort((a,b)=>a-b),N=firsts.length,cy=n=>y1-(n/Math.max(1,N))*(y1-y0-4);
   let d='M0,'+y1,n=0;firsts.forEach(t=>{const x=chartX(t);d+='L'+x.toFixed(1)+','+cy(n).toFixed(1);n++;d+='L'+x.toFixed(1)+','+cy(n).toFixed(1)});
-  d+='L'+chartW+','+cy(N);
-  el('path',{class:'area',d:d+'L'+chartW+','+y1+'Z'},chart);el('path',{class:'cum',d},chart);
-  const endT=el('text',{class:'em',x:chartW-4,y:cy(N)-4,'text-anchor':'end'},chart);endT.textContent='누적 '+N+'곳';
+  const xe=chartX(TMAX);d+='L'+xe+','+cy(N);
+  el('path',{class:'area',d:d+'L'+xe+','+y1+'Z'},chart);el('path',{class:'cum',d},chart);
+  const endT=el('text',{class:'em',x:xe-4,y:cy(N)+11,'text-anchor':'end'},chart);endT.textContent='누적 '+N+'곳';
   const fx=SS.filter(s=>s[9]===0&&s[0].length).sort((a,b)=>a[10]-b[10])[0];if(fx){const f=chartX(fx[10]);el('line',{class:'day',x1:f,x2:f,y1:y1-22,y2:y1},chart);
   const ft=el('text',{x:f+4,y:y1-15},chart);ft.textContent='시각이 확인된 첫 선언 '+fmtT(fx[10]).slice(4)+' '+uName(fx[0][0])}
   // 아래: 시간당 선언 건수, 주체별로 쌓음. 시각 미확인은 지도와 같은 시각(그날 정오)에 옅게 얹는다
-  const bins=[],binsU=[];for(let t=TMIN;t<TMAX;t+=HR){bins.push([0,0,0,0,0,0]);binsU.push([0,0,0,0,0,0])}
-  let unk=0;SS.forEach(s=>{const b=Math.floor((s[10]-TMIN)/HR);if(s[9]===2){unk++;if(binsU[b])binsU[b][s[2]]++;return}if(bins[b])bins[b][s[2]]++});
+  const bins=[],binsU=[];for(let t=TMIN;t<CMAX;t+=BIN){bins.push([0,0,0,0,0,0]);binsU.push([0,0,0,0,0,0])}
+  let unk=0;SS.forEach(s=>{const b=Math.floor((s[10]-TMIN)/BIN);if(s[9]===2){unk++;if(binsU[b])binsU[b][s[2]]++;return}if(bins[b])bins[b][s[2]]++});
   const sum=b=>b.reduce((a,v)=>a+v,0),totK=bins.map(sum),totU=binsU.map(sum),mx=Math.max(1,...totK),bw=chartW/bins.length,top=y2+13,bh=v=>v/mx*(y3-top)*.62;
   bins.forEach((b,i)=>{let y=y3;b.forEach((v,c)=>{if(!v)return;const h=bh(v);y-=h;
     const r=el('rect',{x:(i*bw+1).toFixed(1),y:y.toFixed(1),width:Math.max(1,bw-2).toFixed(1),height:Math.max(0,h-1).toFixed(1),fill:'var(--s'+(c+1)+')'},chart);
-    el('title',{},r).textContent=fmtT(TMIN+i*HR).replace(':00','시')+', '+CATS[c].k+' '+v+'건'});
+    el('title',{},r).textContent=fmtT(TMIN+i*BIN).replace(':00','시')+'부터 3시간, '+CATS[c].k+' '+v+'건'});
     const room=y-top,need=bh(totU[i]),k=need>room?room/need:1;
     if(k<1){const cx=(i+.5)*bw,ct=el('text',{class:'em',x:cx.toFixed(1),y:top-4,'text-anchor':'middle'},chart);ct.textContent=(totK[i]+totU[i])+'건'}
     binsU[i].forEach((v,c)=>{if(!v)return;const h=bh(v)*k;y-=h;
     const r=el('rect',{class:'unk',x:(i*bw+1).toFixed(1),y:y.toFixed(1),width:Math.max(1,bw-2).toFixed(1),height:Math.max(0,h-.5).toFixed(1),fill:'var(--s'+(c+1)+')'},chart);
-    el('title',{},r).textContent=fmtT(TMIN+i*HR).split(' ').slice(0,2).join(' ')+', 시각 미확인, '+CATS[c].k+' '+v+'건'})});
+    el('title',{},r).textContent=fmtT(TMIN+i*BIN).split(' ').slice(0,2).join(' ')+', 시각 미확인, '+CATS[c].k+' '+v+'건'})});
   const pk=totK.indexOf(mx);if(pk>=0&&bh(totU[pk])<=y3-bh(mx)-top){const pt=el('text',{class:'em',x:(pk+.5)*bw,y:y3-bh(mx)-4,'text-anchor':'middle'},chart);pt.textContent=mx+'건'}
-  for(let t=TMIN;t<=TMAX;t+=6*HR){if(new Date(t+9*HR).getUTCHours()!==0)continue;const n=SS.filter(s=>s[10]>=t&&s[10]<t+24*HR).length;if(!n)continue;const dt=el('text',{x:chartX(t)+(new Date(t+9*HR).getUTCDate()>9?56:50),y:9},chart);dt.textContent=n+'건'}
-  const lb=el('text',{x:2,y:y2+2},chart);lb.textContent='시간당 선언';
+  for(let t=TMIN;t<=CMAX;t+=6*HR){if(new Date(t+9*HR).getUTCHours()!==0)continue;const n=SS.filter(s=>s[10]>=t&&s[10]<t+24*HR).length;if(!n)continue;const dt=el('text',{x:chartX(t)+(new Date(t+9*HR).getUTCDate()>9?56:50),y:9},chart);dt.textContent=n+'건'}
+  const lb=el('text',{x:2,y:y2+2},chart);lb.textContent='3시간당 선언';
   const la=el('text',{x:2,y:y0+8},chart);la.textContent='누적 대학';
-  document.getElementById('chartNote').textContent='시간을 확인할 수 없는 선언 '+unk+'건은 해당일 정오에 옅은 막대로 넣음. 칸을 넘는 막대는 건수만 적음';
-  chartFuture=el('rect',{class:'future',y:0,height:H},chart);chartCursor=el('line',{class:'cursor',y1:0,y2:H},chart);
+  document.getElementById('chartNote').textContent='시각 미확인 '+unk+'건은 해당일 정오에 옅은 막대. 육각 표식은 학생총회(채움 열림, 빈 표식 예정), 누르면 그 대학을 고름';
+  chartFuture=el('rect',{class:'future',y:0,height:y3},chart);
+  // 학생총회: 막대 그래프 위에 겹쳐 찍는다. 열린 총회는 채운 표식, 예정은 빈 표식. 누르면 그 대학을 고른다
+  {const ev=Object.keys(ASM).map(k=>{const a=ASM[k],x=ASMX[k]||{};return {k,a,x,held:!!a.held,t:a.held?(x.conv||a.held):a.plan,nm:uName(k).replace('학교','')}}).filter(e=>asmOn&&e.t).sort((p,q)=>p.t-q.t),rows=[];
+   ev.forEach(e=>{const x=chartX(e.t),xe2=e.held&&e.x.endAt?chartX(e.x.endAt):x,lw=e.nm.length*9.2+8,left=xe2+10+lw>chartW,a0=left?x-8-lw:x-6,a1=left?xe2+6:xe2+8+lw;
+     let r=0;while(rows[r]&&rows[r].some(v=>a0<v[1]&&a1>v[0]))r++;(rows[r]=rows[r]||[]).push([a0,a1]);const y=y3-9-r*12;
+     const g=el('g',{class:'ag',tabindex:0,role:'button','aria-label':e.nm+' 학생총회 '+(e.held?'열림':'예정')},chart);
+     el('rect',{x:a0,y:y-6,width:a1-a0,height:12,fill:'transparent'},g);
+     if(xe2>x)el('line',{class:'aspan',x1:x,x2:xe2,y1:y,y2:y,stroke:e.a.c},g);
+     el('polygon',{class:'am',points:hexPts(x,y,4.4),fill:e.held?e.a.c:'var(--surface)',stroke:e.a.c},g);
+     const tx=el('text',{x:left?x-8:xe2+8,y:y+3.3,'text-anchor':left?'end':'start'},g);tx.textContent=e.nm;
+     el('title',{},g).textContent=uName(e.k)+' 학생총회 '+(e.held?'열림 ':'예정 ')+fmtT(e.t);
+     const pick=v=>{v.stopPropagation();select(e.k)};g.addEventListener('pointerdown',pick);g.addEventListener('keydown',v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();pick(v)}})})}
+  chartCursor=el('line',{class:'cursor',y1:0,y2:H},chart);
 }
-let drag=false;const chartSet=e=>{const b=chart.getBoundingClientRect();stop();setT(TMIN+Math.round((e.clientX-b.left)/b.width*(TMAX-TMIN)/600000)*600000,false)};
+let drag=false;const chartSet=e=>{const b=chart.getBoundingClientRect();stop();setT(TMIN+Math.round((e.clientX-b.left)/b.width*(CMAX-TMIN)/600000)*600000,false)};
 chart.addEventListener('pointerdown',e=>{drag=true;chart.setPointerCapture(e.pointerId);chartSet(e)});
 chart.addEventListener('pointermove',e=>{if(drag)chartSet(e)});
 chart.addEventListener('pointerup',()=>{drag=false});
