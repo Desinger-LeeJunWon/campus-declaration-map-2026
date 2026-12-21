@@ -284,8 +284,11 @@ button.rw{width:100%;border:0;border-bottom:.5px solid var(--line);border-radius
 .asmc .vb{display:flex;height:9px;gap:2px;margin:5px 0 4px}
 .asmc .vb i{background:var(--ink);min-width:2px}.asmc .vb i+i{background:#9a9a9a}.asmc .vb i+i+i{background:#d0d0d0}
 .asmc .vl{display:flex;gap:10px;flex-wrap:wrap}
-.asmc .yt{display:flex;align-items:center;gap:12px;margin:10px 0 0;font-size:11.5px}.asmc .ytb{font:700 12px/1 inherit;letter-spacing:-.04em;padding:7px 10px;border:1px solid var(--ink);background:var(--ink);color:var(--surface);cursor:pointer}
-#pip{position:fixed;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));z-index:60;background:var(--surface);border:1px solid var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.25)}#pip header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 10px;font-size:12px;letter-spacing:-.04em}#pip header button{font:400 11px/1 inherit;padding:5px 8px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer}#pip .fr{position:relative;aspect-ratio:16/9;background:#000}#pip iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.asmc .yt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0 0;font-size:11.5px}.asmc .ytb{font:700 12px/1 inherit;letter-spacing:-.04em;padding:7px 10px;border:1px solid var(--ink);background:var(--ink);color:var(--surface);cursor:pointer}
+.asmc .ytb{background:#e60012;border-color:#e60012;color:#fff}.asmc .ytb.all{background:none;border-color:#e60012;color:#e60012}
+#wallBtn{position:fixed;right:16px;bottom:16px;z-index:60;font:700 12px/1 inherit;letter-spacing:-.04em;padding:10px 12px;border:1px solid #e60012;background:#e60012;color:#fff;cursor:pointer}
+#wall{position:fixed;right:16px;bottom:16px;z-index:60;width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border:1px solid var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.25)}#wall[data-n="2"]{width:min(660px,calc(100vw - 32px))}#wall[data-n="3"],#wall[data-n="4"],#wall[data-n="5"],#wall[data-n="6"]{width:min(980px,calc(100vw - 32px))}
+#wall header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 10px;font-size:12px;letter-spacing:-.04em}#wall header span{display:flex;gap:4px}#wall button{font:400 11px/1 inherit;letter-spacing:-.04em;padding:5px 7px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer;white-space:nowrap}#wall .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background:var(--ink);border-top:1px solid var(--ink)}#wall .tile{background:var(--surface)}#wall .tile.snd>header{background:var(--ink);color:var(--surface)}#wall .tile.snd>header button{border-color:var(--surface);color:var(--surface)}#wall .wsnd[aria-pressed="true"]{background:var(--surface);color:var(--ink)!important}#wall .fr{position:relative;aspect-ratio:16/9;background:#000}#wall iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .asmc .lg{margin:6px 0 4px;font-variant-numeric:tabular-nums}.asmc .lg>span{display:block;font-size:11px;letter-spacing:-.04em}.asmc .lg p{display:grid;grid-template-columns:44px 62px 40px auto;column-gap:0;margin:0;padding:2px 0;font-size:12px}.asmc .lg p b,.asmc .lg p span+b+span{text-align:right}.asmc .lg p span+b+span+span{padding-left:12px;font-size:11px}.asmc .lg p b{font-weight:400}.asmc .lg p.now b{font-weight:700}
 .asmc .l{font-size:11.5px;margin:8px 0 0;display:flex;gap:10px;flex-wrap:wrap}
 .item.pin .tag b{font-weight:700;color:var(--ink);white-space:nowrap}
@@ -1090,13 +1093,33 @@ function asmCard(id,st){if(!st)return '';const A=ASM[id],X=ASMX[id]||{},held=st=
   h+='</dd>';
   if(held&&X.votes)h+='<dt>표결</dt><dd>'+X.votes.map(v=>{const t=v.v[0]+v.v[1]+v.v[2];return '<div><b>'+esc(v.t)+' '+esc(v.r)+'</b>'+(v.at?' <span class="mut">'+fH(v.at)+'</span>':'')+'<div class="vb">'+v.v.map(x=>'<i style="flex:'+x+'"></i>').join('')+'</div><div class="vl"><span>찬성 <b>'+nf(v.v[0])+'</b> ('+(v.v[0]/t*100).toFixed(1)+'%)</span><span>반대 '+nf(v.v[1])+'</span><span>기권 '+nf(v.v[2])+'</span><span class="mut">참석 '+nf(v.n)+'명</span></div></div>'}).join('<div style="height:8px"></div>')+'</dd>';
   h+='<dt>의결 기준</dt><dd>'+(X.rule?esc(X.rule):'<span class="mut">미확인</span>')+'</dd></dl>';
-  if(X.yt)h+='<p class="yt"><button type="button" class="ytb" data-yt="'+X.yt+'" data-nm="'+esc(uName(id).replace('학교',''))+'">▶ 생중계 보기</button><a href="https://www.youtube.com/watch?v='+X.yt+'" target="_blank" rel="noopener">유튜브에서 열기</a></p>';
+  if(X.yt)h+='<p class="yt"><button type="button" class="ytb" data-k="'+id+'">▶ 유튜브 생중계</button><button type="button" class="ytb all" data-k="*">상황판으로 모두 보기</button><a href="https://www.youtube.com/watch?v='+X.yt+'" target="_blank" rel="noopener">유튜브에서 열기</a></p>';
   if(links.length)h+='<p class="l">'+links.map(l=>'<a href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+'</a>').join('')+'</p>';
   return h+'</section>'}
-document.addEventListener('click',e=>{const b=e.target.closest('.ytb'),x=e.target.closest('#pipX');
-  if(x){const p=document.getElementById('pip');if(p)p.remove();return}
-  if(!b)return;let p=document.getElementById('pip');if(!p){p=document.createElement('div');p.id='pip';document.body.appendChild(p)}
-  p.innerHTML='<header><b>'+esc(b.dataset.nm)+' 학생총회 생중계</b><button type="button" id="pipX" aria-label="닫기">닫기</button></header><div class="fr"><iframe src="https://www.youtube.com/embed/'+b.dataset.yt+'?autoplay=1&playsinline=1" title="'+esc(b.dataset.nm)+' 학생총회 생중계" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'});
+const YTK=()=>Object.keys(ASMX).filter(k=>ASMX[k].yt&&U[k]);
+const ytSay=(f,fn)=>{try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:fn,args:[]}),'*')}catch(_){}};
+function wallBtn(){let b=document.getElementById('wallBtn');const n=YTK().length,open=!!document.getElementById('wall');
+  if(!n||open){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='wallBtn';b.type='button';document.body.appendChild(b)}
+  b.textContent='▶ 유튜브 생중계 상황판 '+n+'곳'}
+function wallAdd(k){let w=document.getElementById('wall');
+  if(!w){w=document.createElement('section');w.id='wall';w.setAttribute('aria-label','학생총회 생중계 상황판');
+    w.innerHTML='<header><b>생중계 상황판</b><span><button type="button" id="wallAll">모두 보기</button><button type="button" id="wallMute">모두 소리 끄기</button><button type="button" id="wallX">닫기</button></span></header><div class="tiles"></div>';document.body.appendChild(w)}
+  const T=w.querySelector('.tiles');if(!T.querySelector('[data-k="'+k+'"]')){const nm=uName(k),d=document.createElement('div');d.className='tile';d.dataset.k=k;
+    d.innerHTML='<header><b>'+esc(nm)+'</b><span><button type="button" class="wsnd" aria-pressed="false">소리 켜기</button><button type="button" class="wgo">지도에서 보기</button><button type="button" class="wx">닫기</button></span></header><div class="fr"><iframe src="https://www.youtube.com/embed/'+ASMX[k].yt+'?autoplay=1&mute=1&playsinline=1&enablejsapi=1" title="'+esc(nm)+' 학생총회 생중계" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';T.appendChild(d)}
+  w.dataset.n=T.children.length;wallBtn()}
+function wallSound(tile,on){const b=tile.querySelector('.wsnd'),f=tile.querySelector('iframe');ytSay(f,on?'unMute':'mute');if(on)ytSay(f,'playVideo');b.setAttribute('aria-pressed',on);b.textContent=on?'소리 끄기':'소리 켜기';tile.classList.toggle('snd',on)}
+document.addEventListener('click',e=>{const t=e.target,w=document.getElementById('wall');
+  if(t.closest('#wallBtn')||t.closest('#wallAll')){YTK().forEach(wallAdd);return}
+  const y=t.closest('.ytb');if(y){if(y.dataset.k==='*')YTK().forEach(wallAdd);else wallAdd(y.dataset.k);return}
+  if(!w)return;
+  if(t.closest('#wallX')){w.remove();wallBtn();return}
+  if(t.closest('#wallMute')){w.querySelectorAll('.tile').forEach(x=>wallSound(x,false));return}
+  const tile=t.closest('.tile');if(!tile)return;
+  if(t.closest('.wsnd')){const on=!tile.classList.contains('snd');if(on)w.querySelectorAll('.tile.snd').forEach(x=>wallSound(x,false));wallSound(tile,on);return}
+  if(t.closest('.wgo')){select(tile.dataset.k);return}
+  if(t.closest('.wx')){tile.remove();const n=w.querySelectorAll('.tile').length;if(!n){w.remove();wallBtn()}else w.dataset.n=n}});
+setTimeout(wallBtn,0);
 let asmOn=true;
 const asmState=id=>{const a=ASM[id];if(!a||!asmOn)return 0;if(a.held&&a.held<=T)return 2;if(a.plan&&a.ann<=T)return 1;return 0};
 const NS='http://www.w3.org/2000/svg',R=40,RI=R*0.6,DX=Math.sqrt(3)*R,DY=1.5*R,PL=126,PT=48;
