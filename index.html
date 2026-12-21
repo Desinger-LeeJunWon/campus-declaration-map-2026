@@ -1102,10 +1102,11 @@ function asmCard(id,st){if(!st)return '';const A=ASM[id],X=ASMX[id]||{},held=st=
   h+='</dd>';
   if(held&&X.votes)h+='<dt>표결</dt><dd>'+X.votes.map(v=>{const t=v.v[0]+v.v[1]+v.v[2];return '<div><b>'+esc(v.t)+' '+esc(v.r)+'</b>'+(v.at?' <span class="mut">'+fH(v.at)+'</span>':'')+'<div class="vb">'+v.v.map(x=>'<i style="flex:'+x+'"></i>').join('')+'</div><div class="vl"><span>찬성 <b>'+nf(v.v[0])+'</b> ('+(v.v[0]/t*100).toFixed(1)+'%)</span><span>반대 '+nf(v.v[1])+'</span><span>기권 '+nf(v.v[2])+'</span><span class="mut">참석 '+nf(v.n)+'명</span></div></div>'}).join('<div style="height:8px"></div>')+'</dd>';
   h+='<dt>의결 기준</dt><dd>'+(X.rule?esc(X.rule):'<span class="mut">미확인</span>')+'</dd></dl>';
-  if(X.yt)h+='<p class="yt"><button type="button" class="ytb" data-k="'+id+'">▶ 유튜브 생중계</button><button type="button" class="ytb all" data-k="*">상황판으로 모두 보기</button><a href="https://www.youtube.com/watch?v='+X.yt+'" target="_blank" rel="noopener">유튜브에서 열기</a></p>';
+  if(X.yt)h+=ytLive(id)?'<p class="yt"><button type="button" class="ytb" data-k="'+id+'">▶ 유튜브 생중계</button>'+(YTK().length>1?'<button type="button" class="ytb all" data-k="*">상황판으로 모두 보기</button>':'')+'<a href="https://www.youtube.com/watch?v='+X.yt+'" target="_blank" rel="noopener">유튜브에서 열기</a></p>':'<p class="yt"><a href="https://www.youtube.com/watch?v='+X.yt+'" target="_blank" rel="noopener">유튜브 생중계 다시 보기</a></p>';
   if(links.length)h+='<p class="l">'+links.map(l=>'<a href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+'</a>').join('')+'</p>';
   return h+'</section>'}
-const YTK=()=>Object.keys(ASMX).filter(k=>ASMX[k].yt&&U[k]);
+function ytLive(k){const X=ASMX[k],A=ASM[k],now=Date.now();if(!X||!X.yt||!U[k])return false;if(X.endAt&&now>=X.endAt)return false;const s=X.conv||(A&&(A.plan||A.held));return !s||now>=s-3*36e5}
+const YTK=()=>Object.keys(ASMX).filter(ytLive);
 const ytSay=(f,fn)=>{try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:fn,args:[]}),'*')}catch(_){}};
 function wallBtn(){let b=document.getElementById('wallBtn');const n=YTK().length,open=!!document.getElementById('wall');
   if(!n||open){if(b)b.remove();return}
