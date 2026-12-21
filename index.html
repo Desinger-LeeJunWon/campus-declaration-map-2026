@@ -1264,7 +1264,7 @@ legendN();legendIcons();
 const fmtT=ms=>{const d=new Date(ms+9*3600e3);return (d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
 function applyTime(pop){let nu=0;
   for(const k in U){const u=U[k];u.vis=u.list.filter(s=>s[10]<=T&&ok(s));u.cnt=[0,0,0,0,0,0];u.vis.forEach(s=>u.cnt[s[2]]++);if(u.vis.length)nu++}
-  for(const id in cur){const n=cur[id],d=n.d;if(!d)continue;const on=d.vis.length>0,was=!n.el.classList.contains('none');
+  for(const id in cur){const n=cur[id],d=n.d;if(!d)continue;const on=d.vis.length>0||asmState(id)>0,was=!n.el.classList.contains('none');
     if(mode==='some'){
       // 모아 보기: 육각형이 먼저 생기고, 잠시 뒤 조각에 색이 입혀진다
       const here=!n.el.classList.contains('gone');
@@ -1277,8 +1277,8 @@ function applyTime(pop){let nu=0;
       n.el.classList.toggle('none',!on);
       if(on&&!was&&pop){n.el.classList.add('pop');setTimeout(()=>n.el.classList.remove('pop'),650)}
     }
-    {const st=on?asmState(id):0,pv=n.ast||0;n.el.classList.toggle('asm',st===2);n.el.classList.toggle('asmp',st===1);if(pop&&st>pv){n.el.classList.remove('asmpop');void n.el.getBoundingClientRect();n.el.classList.add('asmpop');clearTimeout(n.apt);n.apt=setTimeout(()=>n.el.classList.remove('asmpop'),950)}n.ast=st}
-    if(n.dot){const ref=Math.min(T,Date.now());n.dot.style.display=on&&d.first<=ref&&d.first>ref-DAY?'':'none'}
+    {const st=asmState(id),pv=n.ast||0;n.el.classList.toggle('asm',st===2);n.el.classList.toggle('asmp',st===1);if(pop&&st>pv){n.el.classList.remove('asmpop');void n.el.getBoundingClientRect();n.el.classList.add('asmpop');clearTimeout(n.apt);n.apt=setTimeout(()=>n.el.classList.remove('asmpop'),950)}n.ast=st}
+    if(n.dot){const ref=Math.min(T,Date.now());n.dot.style.display=d.vis.length>0&&d.first<=ref&&d.first>ref-DAY?'':'none'}
     for(let i=0;i<6;i++){n.w[i].setAttribute('fill',d.cnt[i]?`var(--s${i+1})`:'var(--off)');n.c[i].textContent=d.cnt[i]>1?d.cnt[i]:''}}
   document.getElementById('tU').textContent=nu;
   document.getElementById('tS').textContent=S.filter(s=>s[10]<=T&&ok(s)).length;
