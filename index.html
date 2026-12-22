@@ -1566,13 +1566,13 @@ function panels(){
     return '<button type="button" data-k="'+(s[0][0]||'')+'"><time>'+tm+'</time><i style="background:var(--s'+(s[2]+1)+')"></i><span>'+(s[0].length?'<b>'+esc(s[0].map(uName).join(', '))+'</b> '+esc(s[1]):'<b>'+esc(s[1])+'</b>')+'</span></button>'}).join('');
   const cx=chartX(T);if(chartCursor){chartCursor.setAttribute('x1',cx);chartCursor.setAttribute('x2',cx);chartFuture.setAttribute('x',cx);chartFuture.setAttribute('width',Math.max(0,chartW-cx))}
 }
-const chart=document.getElementById('chart');let chartW=0,chartCursor=null,chartFuture=null;
+const chart=document.getElementById('chart');let chartW=0,chartEx=0,chartCursor=null,chartFuture=null;
 const BIN=3*3600e3,DAYMS=24*3600e3,CMAX=Math.ceil((Math.max(TMAX,...Object.values(ASM).map(a=>a.plan||0))+9*3600e3+1)/DAYMS)*DAYMS-9*3600e3;
 const chartX=t=>(t-TMIN)/(CMAX-TMIN)*chartW;
 {const w=((TMAX-TMIN)/(CMAX-TMIN)*100)+'%';document.getElementById('tl').style.width=w;document.getElementById('ticks').style.width=w}
 function buildChart(){
-  chartW=chart.clientWidth||900;const H=104,y0=14,y1=14,y2=16,y3=94,HR=3600e3;const NAR=chartW<520,dayW=chartX(TMIN+24*HR)-chartX(TMIN),TIGHT=dayW<110,dstep=NAR?Math.max(1,Math.ceil(34/dayW)):1;document.getElementById('ticks').style.display=TIGHT?'none':'';
-  chart.setAttribute('viewBox','0 0 '+chartW+' '+H);chart.textContent='';
+  chartW=chart.clientWidth||900;const H=104+chartEx,y0=14,y1=14,y2=16,y3=94+chartEx,HR=3600e3;const NAR=chartW<520,dayW=chartX(TMIN+24*HR)-chartX(TMIN),TIGHT=dayW<110,dstep=NAR?Math.max(1,Math.ceil(34/dayW)):1;document.getElementById('ticks').style.display=TIGHT?'none':'';
+  chart.setAttribute('viewBox','0 0 '+chartW+' '+H);chart.style.height=H+'px';chart.textContent='';
   // 6시간 눈금과 날짜 경계
   for(let t=TMIN;t<=CMAX;t+=6*HR){const x=chartX(t),h=new Date(t+9*HR).getUTCHours();
     el('line',{class:h===0?'day':'grid',x1:x,x2:x,y1:h===0?0:y0,y2:y3},chart);
@@ -1589,7 +1589,7 @@ function buildChart(){
   // 아래: 시간당 선언 건수, 주체별로 쌓음. 시각 미확인은 지도와 같은 시각(그날 정오)에 옅게 얹는다
   const bins=[],binsU=[];for(let t=TMIN;t<CMAX;t+=BIN){bins.push([0,0,0,0,0,0]);binsU.push([0,0,0,0,0,0])}
   let unk=0;SS.forEach(s=>{const b=Math.floor((s[10]-TMIN)/BIN);if(s[9]===2){unk++;if(binsU[b])binsU[b][s[2]]++;return}if(bins[b])bins[b][s[2]]++});
-  const sum=b=>b.reduce((a,v)=>a+v,0),totK=bins.map(sum),totU=binsU.map(sum),mx=Math.max(1,...totK),bw=chartW/bins.length,top=y2+13,bh=v=>v/mx*(y3-top)*.62;
+  const sum=b=>b.reduce((a,v)=>a+v,0),totK=bins.map(sum),totU=binsU.map(sum),mx=Math.max(1,...totK),bw=chartW/bins.length,top=y2+13+chartEx,bh=v=>v/mx*(y3-top)*.62;
   bins.forEach((b,i)=>{let y=y3;b.forEach((v,c)=>{if(!v)return;const h=bh(v);y-=h;
     const r=el('rect',{x:(i*bw+1).toFixed(1),y:y.toFixed(1),width:Math.max(1,bw-2).toFixed(1),height:Math.max(0,h-1).toFixed(1),fill:'var(--s'+(c+1)+')'},chart);
     el('title',{},r).textContent=fmtT(TMIN+i*BIN).replace(':00','시')+'부터 3시간, '+CATS[c].k+' '+v+'건'});
@@ -1614,7 +1614,7 @@ function buildChart(){
      el('polygon',{class:'am',points:hexPts(x,y,4.4),fill:e.held?e.a.c:'var(--surface)',stroke:e.a.c},g);
      if(!nolab){const tx=el('text',{x:left?x-8:xe2+8,y:y+3.3,'text-anchor':left?'end':'start'},g);tx.textContent=e.nm}
      el('title',{},g).textContent=uName(e.k)+' 학생총회 '+(e.held?'열림 ':'예정 ')+fmtT(e.t);
-     const pick=v=>{v.stopPropagation();select(e.k)};g.addEventListener('pointerdown',pick);g.addEventListener('keydown',v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();pick(v)}})})}
+     const pick=v=>{v.stopPropagation();select(e.k)};g.addEventListener('pointerdown',pick);g.addEventListener('keydown',v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();pick(v)}})});const need=Math.max(0,(rows.length-1)*(NAR?11:12)-61);if(need!==chartEx){chartEx=need;return buildChart()}}
   chartCursor=el('line',{class:'cursor',y1:0,y2:H},chart);
 }
 let drag=false;const chartSet=e=>{const b=chart.getBoundingClientRect();stop();setT(TMIN+Math.round((e.clientX-b.left)/b.width*(CMAX-TMIN)/600000)*600000,false)};
