@@ -113,6 +113,158 @@ dialog.note::backdrop{background:rgba(0,0,0,.42)}
 .note-prompts{list-style:none;margin:14px 0 0;padding:0;border-top:.5px solid var(--line)}
 .note-prompts li{padding:9px 0;border-bottom:.5px solid var(--line);font-size:13px;line-height:1.55;font-weight:500;letter-spacing:-.02em;word-break:keep-all}
 @media (max-width:820px){.note-prompts li{font-size:12.5px;padding:8px 0}}
+/* 학생총회 현황판: 지도 위에 뜨는 팝업. 진행 중, 예정, 종료 세 구역 */
+.boardbtn{appearance:none;border:1px solid var(--ink);background:var(--ink);color:var(--surface);padding:4px 8px;margin:0;font:700 10.5px/1.2 inherit;letter-spacing:-.04em;cursor:pointer;white-space:nowrap}
+.boardbtn:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
+.boardbtn i{font-style:normal;font-weight:400;margin-left:6px;font-variant-numeric:tabular-nums}
+dialog.board{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-top:2.5px solid var(--ink);background:var(--surface);color:var(--ink);box-shadow:0 18px 60px rgba(0,0,0,.28);overflow:hidden}
+dialog.board[open]{display:flex;flex-direction:column}
+dialog.board::backdrop{background:rgba(0,0,0,.42)}
+.bd-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 28px 12px;border-bottom:.5px solid var(--line);flex:none}
+.bd-head h2{margin:0;font-size:30px;line-height:1.1;font-weight:200;letter-spacing:-.05em}
+.bd-head h2 b{font-weight:800}
+.bd-head span{display:flex;gap:14px;align-items:baseline;font-size:10.5px;letter-spacing:-.04em;color:var(--muted);font-variant-numeric:tabular-nums}
+.bd-x{appearance:none;border:0;background:none;padding:4px 0;font:500 10.5px inherit;letter-spacing:-.04em;color:var(--muted);cursor:pointer}
+.bd-x:hover{color:var(--ink)}
+.bd-main{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr)}
+.bd-map{width:clamp(240px,26vw,460px);box-sizing:border-box;min-height:0;display:flex;flex-direction:column;border-right:.5px solid var(--line);padding:14px 18px 10px 28px}
+#bdMap{flex:1;min-height:0;display:flex}
+#bdMap svg{display:block;height:100%;width:100%}
+.bd-map .e{fill:none;stroke:var(--line);stroke-width:1.4}
+.bd-map g[data-k]{cursor:pointer}
+.bd-map g[data-k] polygon{stroke:var(--surface);stroke-width:2}
+.bd-map g[data-k] text{font-size:19px;font-weight:700;letter-spacing:-.04em;text-anchor:middle;fill:#111;pointer-events:none}
+.bd-map g.full text{fill:#fff}
+.bd-map g.live polygon{stroke:var(--ink);stroke-width:3.5}
+.bd-map .rp{fill:none;stroke:var(--pc);stroke-width:3;transform-box:fill-box;transform-origin:center;opacity:0;pointer-events:none;animation:bdrip 2.4s ease-out infinite}
+.bd-map .rp.b{animation-delay:.8s}.bd-map .rp.c{animation-delay:1.6s}
+@keyframes bdrip{0%{transform:scale(1);opacity:.85;stroke-width:4}70%{opacity:.35}100%{transform:scale(1.4);opacity:0;stroke-width:1.5}}
+@media (prefers-reduced-motion:reduce){.bd-map .rp{animation:none;opacity:.35;transform:scale(1.2)}.bd-map .rp.b,.bd-map .rp.c{display:none}}
+.bd-map g.hi polygon,.bd-map g[data-k]:hover polygon{stroke:var(--ink);stroke-width:5}
+.bd-key{flex:none;display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:10.5px;letter-spacing:-.04em}
+.bd-key i{display:inline-block;width:9px;height:9px;margin-right:5px;background:var(--ink);vertical-align:-1px}
+.bd-key i.p{opacity:.2}.bd-key i.l{background:none;box-shadow:inset 0 0 0 2px var(--ink)}
+.bd-key .m{color:var(--muted)}
+.bd-body{min-height:0;overflow-y:auto;padding:0 28px 40px;font-variant-numeric:tabular-nums}
+.bd-row.hi>summary{background:var(--off)}.bd-card.hi{background:var(--off)}
+.bd-sum{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:.5px solid var(--ink)}
+.bd-sum a{display:block;padding:14px 0 12px;color:inherit;text-decoration:none;border-left:.5px solid var(--line);padding-left:16px}
+.bd-sum a:first-child{border-left:0;padding-left:0}
+.bd-sum b{display:block;font-size:44px;line-height:1;font-weight:200;letter-spacing:-.05em}
+.bd-sum a.on b{font-weight:800}
+.bd-sum small{display:block;margin-top:6px;font-size:11px;letter-spacing:-.04em;color:var(--muted)}
+.bd-tlw{padding:12px 0 6px;border-bottom:.5px solid var(--line)}
+.bd-tlw p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 6px;font-size:11px;letter-spacing:-.04em}
+.bd-tlw p b{font-weight:700}.bd-tlw p span{color:var(--muted)}
+.bd-ts{display:block;overflow:visible}
+.bd-ts .tk{stroke:var(--line);stroke-width:1}
+.bd-ts .nw{stroke:var(--ink);stroke-width:1.2}
+.bd-ts .dl{font-size:10.5px;font-weight:700;letter-spacing:-.04em;fill:var(--ink)}.bd-ts .dl.f{fill:var(--muted);font-weight:400}
+.bd-ts g[data-k]{cursor:pointer}
+.bd-ts .du{stroke:var(--pc);stroke-width:3}
+.bd-ts .mk{fill:var(--surface);stroke:var(--pc);stroke-width:1.8}
+.bd-ts .mk.on{fill:var(--pc)}
+.bd-ts .mk.run{stroke:var(--ink);stroke-width:2.2}
+.bd-ts .nm{font-size:11.5px;font-weight:700;letter-spacing:-.04em;fill:var(--ink)}.bd-ts .nm.f{font-weight:500}
+.bd-ts g.hi .nm,.bd-ts g[data-k]:hover .nm{text-decoration:underline}
+.bd-sec{padding-top:26px}
+.bd-sec>h3{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding-bottom:8px;border-bottom:2px solid var(--ink);font-size:15px;font-weight:800;letter-spacing:-.04em}
+.bd-sec>h3 small{font-size:11px;font-weight:400;color:var(--muted)}
+.bd-none{margin:0;padding:14px 0;border-bottom:.5px solid var(--line);font-size:13px}
+.bd-none b{font-weight:700}
+.bd-day{margin:0;padding:14px 0 5px;font-size:11px;font-weight:700;letter-spacing:-.04em;border-bottom:.5px solid var(--line)}
+.bd-hex{flex:none;width:18px;height:20px;display:block}
+/* 진행 중 카드 */
+.bd-live{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 24px}
+.bd-card{border-top:3px solid var(--pc);margin-top:14px;padding:10px 0 0}
+.bd-card header{display:flex;align-items:center;gap:8px}
+.bd-card header b{font-size:19px;font-weight:800;letter-spacing:-.04em;margin-right:auto}
+.bd-st{font-size:11px;font-weight:700;letter-spacing:-.04em;padding:2px 7px;border:1px solid var(--ink);white-space:nowrap}
+.bd-st.on{background:var(--pc,var(--ink));border-color:var(--pc,var(--ink));color:#fff}
+.bd-st.off{border-color:var(--line);color:var(--muted)}
+.bd-card .sub{margin:4px 0 10px;font-size:12px;color:var(--muted)}
+.bd-card .big{display:flex;align-items:baseline;gap:8px}
+.bd-card .big b{font-size:40px;line-height:1;font-weight:800;letter-spacing:-.05em}
+.bd-card .big span{font-size:12px}
+.bd-bar{position:relative;height:9px;background:var(--off);margin:8px 0 6px}
+.bd-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--pc,var(--ink))}
+.bd-bar u{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1.5px solid var(--ink)}
+.bd-card .now{margin:8px 0 0;padding-top:8px;border-top:.5px solid var(--line);font-size:12px}
+.bd-card .now em{font-style:normal;color:var(--muted);font-size:11px;letter-spacing:-.04em;margin-right:8px}
+/* 예정, 종료 행 */
+.bd-row{border-bottom:.5px solid var(--line)}
+.bd-row>summary{list-style:none;display:grid;align-items:center;gap:0 12px;padding:9px 0;cursor:pointer;font-size:13px}
+.bd-row>summary::-webkit-details-marker{display:none}
+.bd-row>summary:hover{background:var(--off)}
+.bd-row.plan>summary{grid-template-columns:48px 20px minmax(96px,150px) minmax(0,1fr) 92px 62px 96px 14px}
+.bd-row.done>summary{grid-template-columns:92px 20px minmax(96px,150px) 96px 116px minmax(0,1fr) 76px 14px}
+.bd-row summary .t{font-weight:700}
+.bd-row summary .u{font-weight:700;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-row summary .p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-row summary .r{text-align:right;white-space:nowrap}
+.bd-row summary .m{color:var(--muted)}
+.bd-row summary .ch{font-size:10px;color:var(--muted);text-align:right;transition:transform .15s}
+.bd-row[open]>summary .ch{transform:rotate(90deg)}
+.bd-row[open]>summary{border-bottom:.5px solid var(--line)}
+.bd-colh{display:grid;gap:0 12px;padding:7px 0 5px;border-bottom:.5px solid var(--line);font-size:10.5px;letter-spacing:-.04em;color:var(--muted)}
+.bd-colh.plan{grid-template-columns:48px 20px minmax(96px,150px) minmax(0,1fr) 92px 62px 96px 14px}
+.bd-colh.done{grid-template-columns:92px 20px minmax(96px,150px) 96px 116px minmax(0,1fr) 76px 14px}
+.bd-colh .r{text-align:right}
+.bd-vb{display:flex;height:9px;gap:2px}
+.bd-vb i{background:var(--ink);min-width:2px}.bd-vb i+i{background:#9a9a9a}.bd-vb i+i+i{background:#d0d0d0}
+.bd-vote{display:grid;grid-template-columns:minmax(40px,1fr) 88px;gap:10px;align-items:center}
+.bd-vote span{text-align:right;white-space:nowrap}
+.bd-row.more{border-bottom:0}.bd-row.more>summary{grid-template-columns:1fr 14px!important;grid-template-areas:none!important}.bd-row.more summary .ch{grid-area:auto!important}
+/* 펼친 상세: 히스토리와 메타데이터 */
+.bd-det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0 32px;padding:14px 0 18px 80px}
+.bd-card .bd-det{padding:0;grid-template-columns:1fr}
+.bd-det h4{margin:0 0 8px;font-size:10.5px;font-weight:700;letter-spacing:-.04em;color:var(--muted)}
+.bd-tl{list-style:none;margin:0 0 14px;padding:0}
+.bd-tl li{position:relative;display:grid;grid-template-columns:86px 1fr;gap:0 10px;padding:0 0 10px 14px;font-size:12px;line-height:1.45}
+.bd-tl li::before{content:"";position:absolute;left:0;top:5px;width:7px;height:7px;background:var(--pc,var(--ink))}
+.bd-tl li::after{content:"";position:absolute;left:3px;top:12px;bottom:-5px;border-left:1px solid var(--line)}
+.bd-tl li:last-child::after{display:none}
+.bd-tl li.fut::before{background:none;box-shadow:inset 0 0 0 1px var(--muted)}
+.bd-tl li.fut{color:var(--muted)}
+.bd-tl time{white-space:nowrap}
+.bd-tl time small{display:block;font-size:10.5px;color:var(--muted)}
+.bd-tl b{font-weight:700}
+.bd-tl span{display:block;color:var(--muted);font-size:11.5px}
+.bd-meta{display:grid;grid-template-columns:72px 1fr;margin:0 0 14px;border-top:.5px solid var(--line)}
+.bd-meta dt,.bd-meta dd{margin:0;padding:6px 0;border-bottom:.5px solid var(--line);font-size:12px;line-height:1.45}
+.bd-meta dt{color:var(--muted);font-size:11px;letter-spacing:-.04em;padding-top:7px}
+.bd-meta ol{margin:0;padding-left:16px}
+.bd-meta li em{font-style:normal;font-weight:700;margin-left:6px;white-space:nowrap}
+.bd-meta .mut,.bd-det .mut{color:var(--muted)}
+.bd-lg{margin:0 0 14px}
+.bd-lg p{display:grid;grid-template-columns:44px 64px 44px auto;margin:0;padding:2px 0;font-size:12px}
+.bd-lg p b{font-weight:400;text-align:right}.bd-lg p b+span{text-align:right;color:var(--muted)}
+.bd-lg p span+b+span+span{padding-left:12px;font-size:11px}
+.bd-lg p.met{font-weight:700}.bd-lg p.met b{font-weight:700}
+.bd-vt{margin:0 0 10px;font-size:12px}
+.bd-vt .bd-vb{margin:5px 0 4px}
+.bd-vt div+div{display:flex;gap:10px;flex-wrap:wrap}
+.bd-src{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;margin:0 0 12px}
+.bd-src a{color:inherit}
+.bd-go{appearance:none;border:1px solid var(--ink);background:none;color:var(--ink);padding:6px 10px;font:700 11px/1 inherit;letter-spacing:-.04em;cursor:pointer}
+@media (max-width:820px){
+ .bd-main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+ .bd-map{border-right:0;border-bottom:.5px solid var(--line);padding:8px 18px 6px}
+ .bd-map{width:auto}#bdMap{flex:none;height:30vh}.bd-map g[data-k] text{display:none}
+ .bd-key .m{display:none}
+ .bd-head{padding:16px 18px 10px}.bd-head h2{font-size:24px}
+ .bd-body{padding:0 18px 32px}
+ .bd-sum b{font-size:34px}
+ .bd-colh{display:none}
+ .bd-row.plan>summary{grid-template-columns:44px 20px minmax(0,1fr) auto 14px;grid-template-areas:"t h u c ch" ". . p p ." ". . q q ."}
+ .bd-row.done>summary{grid-template-columns:20px minmax(0,1fr) auto 14px;grid-template-areas:"h u s ch" ". t t ." ". v v ."}
+ .bd-row summary .t{grid-area:t}.bd-row summary .hx{grid-area:h}.bd-row summary .u{grid-area:u}.bd-row summary .p{grid-area:p;color:var(--muted);font-size:12px}
+ .bd-row summary .q{grid-area:q;text-align:left;font-size:12px;color:var(--muted)}.bd-row summary .a{display:none}.bd-row summary .c{grid-area:c}
+ .bd-row summary .s{grid-area:s}.bd-row summary .v{grid-area:v;margin-top:4px}.bd-row summary .o{display:none}.bd-row summary .d{display:none}
+ .bd-row.done summary .t{font-weight:400;color:var(--muted);font-size:12px}
+ .bd-row summary .ch{grid-area:ch}
+ .bd-det{grid-template-columns:1fr;padding:12px 0 16px}
+}
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RJ840MP6P9"></script>
@@ -137,7 +289,7 @@ header h1{font-weight:100;font-size:clamp(30px,6.2vw,84px);line-height:.94;lette
 header h1 b{font-weight:900;letter-spacing:-.05em}
 .lede{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;color:var(--muted);font-size:12px;line-height:1.55;max-width:640px}
 .lede b{color:var(--ink);font-weight:700}
-.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:.5px solid var(--ink)}
+.totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:.5px solid var(--ink)}
 .totals div{padding:8px 0 0 10px;border-left:.5px solid var(--line)}
 .totals div:first-child{padding-left:0;border-left:0}
 .totals b{display:block;font-weight:100;font-size:clamp(34px,5vw,68px);line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
@@ -146,7 +298,7 @@ header h1 b{font-weight:900;letter-spacing:-.05em}
 .basis{margin:10px 0 0;padding-top:8px;border-top:.5px solid var(--line);color:var(--muted);font-size:11.5px;line-height:1.55;word-break:keep-all}
 </style>
 <div class="wrap">
-<div class="bar"><span><b>조희대 대법원장 탄핵소추 이후</b> 대학가 시국선언 기록</span><button type="button" class="notebtn" id="noteBtn" aria-haspopup="dialog">읽는 법</button><span>최종 데이터 업데이트 <b>2026년 12월 22일 11:55</b> (한국 시간)</span></div>
+<div class="bar"><span><b>조희대 대법원장 탄핵소추 이후</b> 대학가 시국선언 기록</span><button type="button" class="notebtn" id="noteBtn" aria-haspopup="dialog">읽는 법</button><button type="button" class="boardbtn" id="boardBtn" aria-haspopup="dialog">학생총회 현황판</button><span>최종 데이터 업데이트 <b>2026년 12월 22일 11:55</b> (한국 시간)</span></div>
 <header>
   <div>
     <h1>대학<b>시국선언</b>지도</h1>
@@ -155,9 +307,10 @@ header h1 b{font-weight:900;letter-spacing:-.05em}
     <div class="totals">
       <div><b id="tU"></b><span class="cap">선언 확인 대학</span></div>
       <div><b id="tS"></b><span class="cap" id="tSc">선언(익명 미포함)</span></div>
-      <div><b id="tA"></b><span class="cap">전체 대학</span></div>
+      <div><b id="tA"></b><span class="cap">총회 성사 대학</span></div>
+      <div><b id="tP"></b><span class="cap">총회 예정 대학</span></div>
     </div>
-    <p class="basis">선언 확인 대학은 학생 명의의 선언이 한 건 이상 확인된 대학입니다. 전체 대학은 4년제 일반대학과 교육대학, 과학기술원을 본교 기준으로 센 것입니다. 전문대학을 포함해 이 범위 밖의 학교도 선언이 확인되면 지도에 추가합니다.</p>
+    <p class="basis">선언 확인 대학은 학생 명의의 선언이 한 건 이상 확인된 대학입니다. 총회 성사 대학은 학생총회가 정족수를 채워 개의한 대학이고, 총회 예정 대학은 시간과 장소가 공고된 대학입니다. 전문대학을 포함해 이 범위 밖의 학교도 선언이 확인되면 지도에 추가합니다.</p>
   </div>
 </header>
 
@@ -255,7 +408,7 @@ button.rw{width:100%;border:0;border-bottom:.5px solid var(--line);border-radius
 .hex.asm .lbl{transform:translateY(-8px);font-weight:700;fill:#fff;animation:pillar 3.4s ease-in-out infinite}
 .hex.asm .rise .top{animation:pillar 3.4s ease-in-out infinite}
 .hex.asmp .rise .fr,.hex.asmp .rise .fl{display:none}
-.hex.asmp .rise .top{transform:none;fill-opacity:.3}
+.hex.asmp .rise .top{transform:none;fill-opacity:.2}
 .hex.asmp .lbl{font-weight:700}
 @keyframes pillar{0%,100%{transform:translateY(0)}38%,62%{transform:translateY(-8px)}}
 .item.pin{border-top:2px solid var(--pc,var(--ink))}
@@ -1250,7 +1403,7 @@ function draw(){
   if(!cur[selId])selId='cau';
   paint();
 }
-document.getElementById('tA').textContent=FULL.length;
+
 
 const lg=document.getElementById('legend');
 CATS.forEach((c,i)=>{
@@ -1299,7 +1452,7 @@ function paint(){for(const id in cur){const n=cur[id];n.el.classList.toggle('dim
 function select(id){
   egg.hidden=!(id==='snu'||id==='ssu');if(!egg.hidden)egg.textContent=Math.random()<.5?'🤺':'🍵';
   selId=id;const n=cur[id],d=n.d;paint();
-  const ms=asmState(id),mk=mini(28,j=>d&&d.cnt[j]?'var(--s'+(j+1)+')':'var(--off)',ms?[ASM[id].c,ms===2?1:.3]:null);
+  const ms=asmState(id),mk=mini(28,j=>d&&d.cnt[j]?'var(--s'+(j+1)+')':'var(--off)',ms?[ASM[id].c,ms===2?1:.2]:null);
   document.getElementById('dName').innerHTML=mk+'<span>'+esc(n.n)+'</span>';
   document.getElementById('dMeta').textContent=n.g+' / '+(d&&d.vis.length?'선언 '+d.vis.length+'건':'이 시점까지 확인된 선언 없음');
   const st=asmState(id),A=ASM[id],isA=s=>st===2&&/학생총회/.test(s[3]);
@@ -1431,9 +1584,9 @@ function mapSVG(){
   const W=vb.width,HH=Math.round(W*.2),NS='http://www.w3.org/2000/svg',mk=(t,at,txt)=>{const x=document.createElementNS(NS,t);for(const k in at)x.setAttribute(k,at[k]);if(txt!=null)x.textContent=txt;return x};
   const body=mk('g',{transform:'translate(0,'+HH+')'});while(c.firstChild)body.appendChild(c.firstChild);
   const head=mk('g',{}),ink=getComputedStyle(tU).color,cap=getComputedStyle(tSc).color,ff=getComputedStyle(tU).fontFamily,line=getComputedStyle(document.documentElement).getPropertyValue('--line').trim()||'#ddd';
-  const pad=Math.round(W*.012),col=(W-pad*2)/3,fs=Math.round(W*.082),cs2=Math.round(W*.0155),y0=Math.round(W*.014);
+  const pad=Math.round(W*.012),col=(W-pad*2)/4,fs=Math.round(W*.082),cs2=Math.round(W*.0155),y0=Math.round(W*.014);
   head.appendChild(mk('line',{x1:pad,y1:y0,x2:W-pad,y2:y0,style:'stroke:'+ink+';stroke-width:1.2'}));
-  [[tU,'선언 확인 대학'],[tS,tSc.textContent],[tA,'전체 대학']].forEach(([n,lab],i)=>{const x=pad+col*i+(i?col*.06:0);
+  [[tU,'선언 확인 대학'],[tS,tSc.textContent],[tA,'총회 성사 대학'],[document.getElementById('tP'),'총회 예정 대학']].forEach(([n,lab],i)=>{const x=pad+col*i+(i?col*.06:0);
     if(i)head.appendChild(mk('line',{x1:pad+col*i,y1:y0,x2:pad+col*i,y2:y0+HH*.8,style:'stroke:'+line+';stroke-width:1'}));
     head.appendChild(mk('text',{x:x,y:y0+fs*1.02,style:'font-family:'+ff+';font-size:'+fs+'px;font-weight:'+getComputedStyle(n).fontWeight+';letter-spacing:-.02em;fill:'+ink},n.textContent));
     head.appendChild(mk('text',{x:x,y:y0+fs*1.02+cs2*2.3,style:'font-family:'+ff+';font-size:'+cs2+'px;font-weight:500;letter-spacing:-.04em;fill:'+cap},lab))});
@@ -1609,6 +1762,122 @@ secs.forEach((s,j)=>s.addEventListener('click',()=>{const y=s.offsetTop-body.cli
 b.addEventListener('click',()=>{if(d.showModal)d.showModal();else d.setAttribute('open','');if(!built)build();body.scrollTop=0;act=null;show(0)});
 document.getElementById('noteX').addEventListener('click',()=>d.close());
 d.addEventListener('click',e=>{if(e.target===d)d.close()})})();
+</script>
+<dialog class="board" id="board" aria-labelledby="boardTitle">
+  <div class="bd-head"><h2 id="boardTitle">학생총회 <b>현황판</b></h2><span><span id="bdNow"></span><button type="button" class="bd-x" id="boardX">닫기</button></span></div>
+  <div class="bd-main">
+    <div class="bd-map"><div id="bdMap"></div><p class="bd-key"><span><i class="f"></i>성사</span><span><i class="p"></i>예정</span><span><i class="l"></i>지금 진행 중</span><span class="m">칸을 누르면 그 총회로 이동</span></p></div>
+    <div class="bd-body" id="bdBody"></div>
+  </div>
+</dialog>
+<script>
+// 학생총회 현황판 팝업. 지도와 같은 ASM, ASMX 데이터를 실제 현재 시각 기준으로 진행 중, 예정, 종료로 나눠 보여준다
+(()=>{const d=document.getElementById('board'),b=document.getElementById('boardBtn');if(!d||!b||typeof ASM==='undefined')return;
+const body=document.getElementById('bdBody'),nowEl=document.getElementById('bdNow'),mapEl=document.getElementById('bdMap');
+const nm=k=>U[k]?uName(k):k,sd=ms=>{const x=kd(ms);return p2(x.getUTCMonth()+1)+'.'+p2(x.getUTCDate())};
+const dur=ms=>{const m=Math.max(0,Math.round(ms/6e4)),h=Math.floor(m/60),dd=Math.floor(h/24);return dd?dd+'일 '+(h%24)+'시간':h?h+'시간 '+(m%60)+'분':m+'분'};
+const hex=(c,full)=>'<svg class="bd-hex" viewBox="-9 -10 18 20" aria-hidden="true"><polygon points="'+hexPts(0,0,9)+'" fill="'+c+'" fill-opacity="'+(full?1:.2)+'"/></svg>';
+function info(k,now){const A=ASM[k],X=ASMX[k]||{},start=X.conv||A.plan||A.held,open=X.openAt||A.held||null;
+  let st=X.endAt&&X.endAt<=now?'done':A.held&&A.held<=now?'open':start<=now?'count':'plan';
+  const lg=(X.live&&X.live.log||[]).filter(e=>(e[2]||e[0])<=now&&e[1]!=null),last=lg.length?lg[lg.length-1]:null;
+  const met=X.live&&X.live.met&&X.live.met<=now?X.live.met:null;
+  return {k,A,X,start,open,st,lg,last,met,place:X.place||A.place||'장소 미확인',agenda:X.agenda||[],votes:X.votes||[],links:(A.links||[]).concat(X.links||[])}}
+function voteBar(v){return '<div class="bd-vb">'+v.v.map(x=>'<i style="flex:'+x+'"></i>').join('')+'</div>'}
+function det(o,now){const {k,A,X}=o,ev=[];
+  if(A.ann)ev.push({t:A.ann,day:1,l:'소집 공고'});
+  ev.push({t:o.start,l:o.start>now?'소집 예정':'소집',n:o.place});
+  if(X.live&&X.live.met)ev.push({t:X.live.met,l:'정족수 도달',n:X.live.metNote});
+  if(o.open&&(o.st==='open'||o.st==='done'))ev.push({t:o.open,l:'개의 선언',n:X.openN?'출석 '+nf(X.openN)+'명':''});
+  if(o.st==='open'||o.st==='done')o.votes.forEach(v=>{if(v.at&&v.at>now)return;ev.push({t:v.at||null,l:v.t+(v.r?' '+v.r:''),n:'찬성 '+nf(v.v[0])+' / 반대 '+nf(v.v[1])+' / 기권 '+nf(v.v[2])+(v.n?', 참석 '+nf(v.n)+'명':'')})});
+  if(X.endAt&&X.endAt<=now)ev.push({t:X.endAt,l:'폐회',n:o.open?'개의 후 '+dur(X.endAt-o.open):''});
+  let h='<div class="bd-det" style="--pc:'+A.c+'"><div><h4>히스토리</h4><ol class="bd-tl">'+ev.map(e=>'<li'+(e.t&&e.t>now?' class="fut"':'')+'><time>'+(e.t?(e.day?sd(e.t):fH(e.t)+'<small>'+sd(e.t)+'</small>'):'<span>시각 미확인</span>')+'</time><div><b>'+esc(e.l)+'</b>'+(e.n?'<span>'+esc(e.n)+'</span>':'')+'</div></li>').join('')+'</ol>';
+  const LG=(X.live&&X.live.log||[]).filter(e=>e[0]<=now||(e[2]||e[0])<=now),MR=X.live&&X.live.met?LG.find(e=>e[0]>=X.live.met):null;
+  if(LG.length)h+='<h4>30분 단위 출석</h4><div class="bd-lg">'+LG.map(e=>'<p'+(e===MR?' class="met"':'')+'><span>'+fH(e[0])+'</span><b>'+nf(e[1])+'명</b><span>'+(X.quorum?(e[1]/X.quorum*100).toFixed(0)+'%':'')+'</span><span>'+(e===MR?'정족수 도달':e[2]?'<span class="mut">'+fH(e[2])+' 집계</span>':'')+'</span></p>').join('')+'</div>';
+  h+='</div><div><h4>메타데이터</h4><dl class="bd-meta">';
+  h+='<dt>소집</dt><dd>'+(X.call?esc(X.call):esc(A.what||'')||'<span class="mut">미확인</span>')+'</dd>';
+  h+='<dt>장소</dt><dd>'+esc(o.place)+'</dd>';
+  h+='<dt>개의 정족수</dt><dd>'+(X.quorum?'<b>'+nf(X.quorum)+'명</b>':'<span class="mut">인원수 미확인</span>')+(X.qbase?'<br><span class="mut">'+esc(X.qbase)+'</span>':'')+'</dd>';
+  h+='<dt>의결 기준</dt><dd>'+(X.rule?esc(X.rule):'<span class="mut">미확인</span>')+'</dd>';
+  const shown=o.st==='open'||o.st==='done';
+  h+='<dt>안건</dt><dd>'+(o.agenda.length?'<ol>'+o.agenda.map((a,i)=>{const v=shown?o.votes[i]:null,ok=v&&(!v.at||v.at<=now);return '<li>'+esc(a)+(ok?'<em>'+esc(v.r||'표결')+' '+nf(v.v[0])+' 대 '+nf(v.v[1])+'</em>':'')+'</li>'}).join('')+'</ol>':'<span class="mut">미확인</span>')+'</dd></dl>';
+  if(shown&&o.votes.length){h+='<h4>표결</h4>'+o.votes.filter(v=>!v.at||v.at<=now).map(v=>{const t=v.v[0]+v.v[1]+v.v[2];return '<div class="bd-vt"><b>'+esc(v.t)+(v.r?' '+esc(v.r):'')+'</b>'+(v.at?' <span class="mut">'+fH(v.at)+'</span>':'')+voteBar(v)+'<div><span>찬성 <b>'+nf(v.v[0])+'</b> ('+(v.v[0]/t*100).toFixed(1)+'%)</span><span>반대 '+nf(v.v[1])+'</span><span>기권 '+nf(v.v[2])+'</span>'+(v.n?'<span class="mut">참석 '+nf(v.n)+'명</span>':'')+'</div></div>'}).join('')}
+  if(o.links.length)h+='<h4>출처</h4><p class="bd-src">'+o.links.map(l=>'<a href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+'</a>').join('')+'</p>';
+  if(X.yt)h+='<p class="bd-src"><a href="https://www.youtube.com/watch?v='+X.yt+'" target="_blank" rel="noopener">'+(X.endAt&&X.endAt<=now?'유튜브 생중계 다시 보기':'유튜브 생중계')+'</a></p>';
+  return h+'<button type="button" class="bd-go" data-k="'+k+'">지도에서 보기</button></div></div>'}
+function todayCard(o,now){const {A,X}=o,q=X.quorum;
+  let h='<article class="bd-card" data-k="'+o.k+'" style="--pc:'+A.c+'"><header>'+hex(A.c,false)+'<b>'+esc(nm(o.k))+'</b><span class="bd-st">오늘 예정</span></header>';
+  h+='<p class="sub">'+sd(o.start)+' '+fH(o.start)+' 소집 예정 / '+esc(o.place)+'</p>';
+  h+='<div class="big"><b>'+fH(o.start)+'</b><span>'+dur(o.start-now)+' 뒤'+(q?' / 정족수 '+nf(q)+'명':' / 정족수 인원수 미확인')+'</span></div>';
+  if(q)h+='<div class="bd-bar"><u style="left:100%"></u></div>';
+  h+='<p class="now"><em>지금</em>소집 전'+(o.agenda.length?', 안건 '+o.agenda.length+'건':'')+'</p>';
+  return h+'<details class="bd-row more" data-k="'+o.k+'"><summary><span class="m">히스토리와 메타데이터</span><span class="ch">▶</span></summary>'+det(o,now)+'</details></article>'}
+function liveCard(o,now){const {A,X}=o,n=o.st==='open'?(o.last&&o.last[0]>=o.open?o.last[1]:X.openN||(o.last?o.last[1]:0)):(o.last?o.last[1]:0),q=X.quorum,mx=Math.max(n||0,q||0)||1;
+  let h='<article class="bd-card" data-k="'+o.k+'" style="--pc:'+A.c+'"><header>'+hex(A.c,o.st==='open')+'<b>'+esc(nm(o.k))+'</b><span class="bd-st'+(o.st==='open'||o.met?' on':'')+'">'+(o.st==='open'?'개의':o.met?'정족수 충족':'정족수 집계 중')+'</span></header>';
+  h+='<p class="sub">'+sd(o.start)+' '+fH(o.start)+' 소집 / '+esc(o.place)+' / '+dur(now-o.start)+' 경과'+'</p>';
+  h+='<div class="big"><b>'+(n?nf(n):'집계 전')+'</b><span>'+(n?'명':'')+(q?' / 정족수 '+nf(q)+'명'+(n?' ('+(n/q*100).toFixed(0)+'%)':''):' / 정족수 인원수 미확인')+'</span></div>';
+  if(q)h+='<div class="bd-bar"><i style="width:'+(n/mx*100).toFixed(1)+'%"></i><u style="left:'+(q/mx*100).toFixed(1)+'%"></u></div>';
+  const vd=o.votes.filter(v=>v.at&&v.at<=now).length;
+  h+='<p class="now"><em>지금</em>'+(o.st==='open'?fH(o.open)+' 개의'+(o.agenda.length?', 표결 '+vd+' / '+o.agenda.length+'건':''):o.met?'개의 선언 대기':q&&n?'정족수까지 '+nf(Math.max(0,q-n))+'명':'출석 집계 대기')+(o.last?' <span class="mut">'+fH(o.last[2]||o.last[0])+' 집계</span>':'')+'</p>';
+  return h+'<details class="bd-row more" data-k="'+o.k+'"><summary><span class="m">히스토리와 메타데이터</span><span class="ch">▶</span></summary>'+det(o,now)+'</details></article>'}
+// 팝업 왼쪽의 작은 카토그램. 총회가 있는 대학만 색을 넣는다
+function drawMap(all){const by={};all.forEach(o=>by[o.k]=o);const ns=MAPS.all.nodes,mx=Math.max(...ns.map(n=>n.x)),mr=Math.max(...ns.map(n=>n.r)),W=mx*DX+DX+4,H=mr*DY+2*R+4;let e='',z='',rp='';
+  ns.forEach(n=>{const cx=n.x*DX+DX/2+2,cy=n.r*DY+R+2,o=by[n.id];
+    if(!o){e+='<polygon points="'+hexPts(cx,cy,R-1)+'" class="e"/>';return}
+    const full=!!(o.A.held&&o.A.held<=Date.now()),lv=o.st==='open'||o.st==='count',fail=o.st==='done'&&!full,L=n.s||[n.n];
+    if(lv)rp+=['','b','c'].map(c=>'<polygon points="'+hexPts(cx,cy,R-1)+'" class="rp '+c+'" style="--pc:'+o.A.c+'"/>').join('');
+    z+='<g data-k="'+o.k+'" class="'+(full?'full':'')+(lv?' live':'')+'" role="button" tabindex="0" aria-label="'+esc(nm(o.k))+' 학생총회"><polygon points="'+hexPts(cx,cy,R-1)+'" fill="'+(fail?'var(--surface)':o.A.c)+'" fill-opacity="'+(full||fail?1:.2)+'"/>'+L.map((t,i)=>'<text x="'+cx.toFixed(1)+'" y="'+(cy+7+(i-(L.length-1)/2)*20).toFixed(1)+'">'+esc(t)+'</text>').join('')+'</g>'});
+  mapEl.innerHTML='<svg viewBox="0 0 '+W.toFixed(0)+' '+H.toFixed(0)+'" preserveAspectRatio="xMidYMid meet" aria-label="학생총회가 열렸거나 예정된 대학의 위치">'+e+rp+z+'</svg>'}
+function go(k){const x=body.querySelector('details[data-k="'+k+'"]');if(!x)return;x.open=true;const t=x.closest('.bd-card')||x;body.scrollTo({top:t.offsetTop-body.offsetTop-8,behavior:'smooth'})}
+const hi=(k,on)=>{d.querySelectorAll('.hi').forEach(x=>x.classList.remove('hi'));if(!on||!k)return;const g=mapEl.querySelector('g[data-k="'+k+'"]'),r=body.querySelector('details[data-k="'+k+'"]');if(g)g.classList.add('hi');const t=body.querySelector('.bd-ts g[data-k="'+k+'"]');if(t)t.classList.add('hi');if(r)(r.closest('.bd-card')||r).classList.add('hi')};
+d.addEventListener('mouseover',e=>{const x=e.target.closest('[data-k]');hi(x&&x.dataset.k,!!x)});
+mapEl.addEventListener('click',e=>{const g=e.target.closest('g[data-k]');if(g)go(g.dataset.k)});
+body.addEventListener('click',e=>{const g=e.target.closest('.bd-ts g[data-k]');if(g)go(g.dataset.k)});
+mapEl.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('g[data-k]');if(g){e.preventDefault();go(g.dataset.k)}});
+// 총회만 모은 시계열. 소집부터 폐회까지를 선으로, 개의(예정은 소집 시각)를 육각 표식으로 놓는다
+function tline(all,now){const W=Math.floor(body.clientWidth-56);if(W<200)return '';
+  const D=864e5,off=9*36e5,d0=Math.floor((Math.min(...all.map(o=>o.start))+off)/D)*D-off,d1=Math.ceil((Math.max(now,...all.map(o=>o.X.endAt||o.start))+off)/D)*D-off+D/2;
+  const PL=6,PR=6,x=t=>PL+(t-d0)/(d1-d0)*(W-PL-PR),LH=19,lanes=[];
+  const it=all.slice().sort((a,b)=>a.start-b.start).map(o=>{const made=!!(o.A.held&&o.A.held<=now),run=o.st==='open'||o.st==='count',xs=x(o.start),xe=o.st==='plan'?xs:x(o.X.endAt&&o.X.endAt<=now?o.X.endAt:now),xm=made?x(o.open):xs,name=nm(o.k),lw=name.length*10.5+8;
+    const a0=xs-9,a1=Math.max(xe,xm+8)+6+lw;let L=lanes.findIndex(e=>e<a0);if(L<0){L=lanes.length;lanes.push(0)}lanes[L]=a1;return {o,made,run,xs,xe,xm,name,L}});
+  const top=20,H=top+lanes.length*LH+6;let g='';
+  for(let t=d0;t<d1;t+=D){const dd=kd(t),xx=x(t).toFixed(1);g+='<line x1="'+xx+'" y1="14" x2="'+xx+'" y2="'+H+'" class="tk"/><text x="'+(x(t)+3).toFixed(1)+'" y="10" class="dl'+(t>now?' f':'')+'">'+dd.getUTCDate()+'일</text>'}
+  const xn=x(now).toFixed(1);g+='<line x1="'+xn+'" y1="2" x2="'+xn+'" y2="'+H+'" class="nw"/>';
+  it.forEach(e=>{const y=top+e.L*LH+LH/2,c=e.o.A.c;
+    g+='<g data-k="'+e.o.k+'" style="--pc:'+c+'">'+(e.xe>e.xs?'<line x1="'+e.xs.toFixed(1)+'" y1="'+y+'" x2="'+e.xe.toFixed(1)+'" y2="'+y+'" class="du"/>':'')+'<polygon points="'+hexPts(e.xm,y,6.5)+'" class="mk'+(e.made?' on':'')+(e.run?' run':'')+'"/><text x="'+(Math.max(e.xe,e.xm+8)+5).toFixed(1)+'" y="'+(y+4)+'" class="nm'+(e.o.st==='plan'?' f':'')+'">'+esc(e.name)+'</text><rect x="'+(e.xs-9).toFixed(1)+'" y="'+(y-LH/2)+'" width="'+(Math.max(e.xe,e.xm+8)-e.xs+18+e.name.length*10.5).toFixed(1)+'" height="'+LH+'" fill="transparent"/></g>'});
+  return '<section class="bd-tlw"><p><b>총회 시계열</b><span>선은 소집부터 폐회까지, 채운 표식은 개의, 빈 표식은 예정</span></p><svg class="bd-ts" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="학생총회 일정 시계열">'+g+'</svg></section>'}
+function render(){const now=Date.now(),all=Object.keys(ASM).map(k=>info(k,now));
+  const keep=new Set([...body.querySelectorAll('details[open]')].map(x=>x.dataset.k)),sc=body.scrollTop;
+  const live=all.filter(o=>o.st==='open'||o.st==='count').sort((a,b)=>a.start-b.start),day=fD(now),planAll=all.filter(o=>o.st==='plan').sort((a,b)=>a.start-b.start),today=planAll.filter(o=>fD(o.start)===day),plan=planAll.filter(o=>fD(o.start)!==day),done=all.filter(o=>o.st==='done').sort((a,b)=>(b.X.endAt||0)-(a.X.endAt||0));
+  nowEl.textContent=sd(now)+' '+fH(now)+' 기준';
+  b.innerHTML='학생총회 현황판<i>'+(live.length?'진행 중 '+live.length:today.length?'오늘 '+today.length:'예정 '+plan.length)+'</i>';
+  const tA=document.getElementById('tA'),tP=document.getElementById('tP');const made=all.filter(o=>o.A.held&&o.A.held<=now).length;if(tA&&tP){tA.textContent=made;tP.textContent=all.filter(o=>o.st==='plan'||o.st==='count').length}
+  drawMap(all);
+  let h='<nav class="bd-sum"><a href="#bdLive"'+(live.length?' class="on"':'')+'><b>'+(live.length+today.length)+'</b><small>'+(today.length?'진행 중 '+live.length+' / 오늘 예정 '+today.length:'진행 중')+'</small></a><a href="#bdPlan"><b>'+plan.length+'</b><small>진행 예정</small></a><a href="#bdDone"><b>'+done.length+'</b><small>끝난 총회</small></a></nav>';
+  h+=tline(all,now);
+  h+='<section class="bd-sec" id="bdLive"><h3>진행 중인 총회<small>오늘 예정인 총회 포함</small></h3>';
+  if(live.length+today.length)h+='<div class="bd-live">'+live.map(o=>liveCard(o,now)).join('')+today.map(o=>todayCard(o,now)).join('')+'</div>';
+  else h+='<p class="bd-none">지금 진행 중인 총회가 없습니다.'+(plan.length?' 다음은 <b>'+esc(nm(plan[0].k))+'</b> '+sd(plan[0].start)+' '+fH(plan[0].start)+', '+dur(plan[0].start-now)+' 뒤입니다.':'')+'</p>';
+  h+='</section><section class="bd-sec" id="bdPlan"><h3>진행 예정인 총회<small>내일 이후, 시간과 장소가 공고된 곳</small></h3>';
+  if(plan.length){h+='<div class="bd-colh plan"><span>시각</span><span></span><span>대학</span><span>장소</span><span class="r">개의 정족수</span><span class="r">안건</span><span class="r">남은 시간</span><span></span></div>';let day='';
+    plan.forEach(o=>{const dy=fD(o.start);if(dy!==day){day=dy;h+='<p class="bd-day">'+dy+'</p>'}
+      h+='<details class="bd-row plan" data-k="'+o.k+'"><summary><span class="t">'+fH(o.start)+'</span><span class="hx">'+hex(o.A.c,false)+'</span><span class="u">'+esc(nm(o.k))+'</span><span class="p">'+esc(o.place)+'</span><span class="r q">'+(o.X.quorum?'정족수 '+nf(o.X.quorum)+'명':'<span class="m">정족수 미확인</span>')+'</span><span class="r a">'+(o.agenda.length?o.agenda.length+'건':'<span class="m">미확인</span>')+'</span><span class="r c">'+dur(o.start-now)+' 뒤</span><span class="ch">▶</span></summary>'+det(o,now)+'</details>'})}
+  else h+='<p class="bd-none">예정된 총회가 없습니다.</p>';
+  h+='</section><section class="bd-sec" id="bdDone"><h3>끝난 총회<small>최근 순</small></h3>';
+  if(done.length){h+='<div class="bd-colh done"><span>개의</span><span></span><span>대학</span><span>결과</span><span class="r">개의 출석 / 정족수</span><span>첫 안건 표결</span><span class="r">소요</span><span></span></div>';
+    done.forEach(o=>{const v=o.votes[0],t=v?v.v[0]+v.v[1]+v.v[2]:0,held=!!o.A.held;
+      h+='<details class="bd-row done" data-k="'+o.k+'"><summary><span class="t">'+sd(o.open||o.start)+' '+fH(o.open||o.start)+'</span><span class="hx">'+hex(o.A.c,held)+'</span><span class="u">'+esc(nm(o.k))+'</span><span class="s"><span class="bd-st'+(held?' on':' off')+'" style="--pc:'+o.A.c+'">'+esc(o.X.result||(held?'종료':'무산'))+'</span></span><span class="r o">'+(o.X.openN?nf(o.X.openN):'<span class="m">미확인</span>')+(o.X.quorum?' / '+nf(o.X.quorum):'')+'</span><span class="v">'+(v?'<span class="bd-vote">'+voteBar(v)+'<span>찬성 '+(v.v[0]/t*100).toFixed(1)+'%</span></span>':'<span class="m">표결 없음</span>')+'</span><span class="r d">'+(o.X.endAt?dur(o.X.endAt-o.start):'')+'</span><span class="ch">▶</span></summary>'+det(o,now)+'</details>'})}
+  else h+='<p class="bd-none">끝난 총회가 없습니다.</p>';
+  body.innerHTML=h+'</section>';
+  body.querySelectorAll('details').forEach(x=>{if(keep.has(x.dataset.k))x.open=true});body.scrollTop=sc}
+let timer=null;
+b.addEventListener('click',()=>{if(d.showModal)d.showModal();else d.setAttribute('open','');render();body.scrollTop=0;clearInterval(timer);timer=setInterval(render,6e4)});
+d.addEventListener('close',()=>clearInterval(timer));let rz=null;window.addEventListener('resize',()=>{if(!d.open)return;clearTimeout(rz);rz=setTimeout(render,150)});
+document.getElementById('boardX').addEventListener('click',()=>d.close());
+d.addEventListener('click',e=>{if(e.target===d){d.close();return}
+  const a=e.target.closest('.bd-sum a');if(a){e.preventDefault();const s=body.querySelector(a.getAttribute('href'));if(s)body.scrollTo({top:s.offsetTop-body.offsetTop,behavior:'smooth'});return}
+  const g=e.target.closest('.bd-go');if(g){d.close();try{select(g.dataset.k);document.getElementById('dName').scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}}});
+render();setInterval(()=>{if(!d.open)render()},6e4);
+if(location.hash==='#assembly')b.click()})();
 </script>
 </body>
 </html>
