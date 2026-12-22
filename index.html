@@ -1947,13 +1947,15 @@ function render(){const now=Date.now(),all=Object.keys(ASM).map(k=>info(k,now));
       h+='<details class="bd-row done" data-k="'+o.k+'"><summary><span class="t">'+sd(o.open||o.start)+' '+fH(o.open||o.start)+'</span><span class="hx">'+hex(o.A.c,held)+'</span><span class="u">'+esc(nm(o.k))+'</span><span class="s"><span class="bd-st'+(held?' on':' off')+'" style="--pc:'+o.A.c+'">'+esc(o.X.result||(held?'종료':'무산'))+'</span></span><span class="r o">'+(o.X.openN?nf(o.X.openN):'<span class="m">미확인</span>')+(o.X.quorum?' / '+nf(o.X.quorum):'')+'</span><span class="v">'+(v?'<span class="bd-vote">'+voteBar(v)+'<span>찬성 '+(v.v[0]/t*100).toFixed(1)+'%</span></span>':'<span class="m">표결 없음</span>')+'</span><span class="r d">'+(o.X.endAt?dur(o.X.endAt-o.start):'')+'</span><span class="ch">▶</span></summary>'+det(o,now)+'</details>'})}
   else h+='<p class="bd-none">끝난 총회가 없습니다.</p>';
   body.innerHTML=h+'</section>';
-  body.querySelectorAll('details').forEach(x=>{if(keep.has(x.dataset.k))x.open=true});body.scrollTop=sc}
+  body.querySelectorAll('details').forEach(x=>{if(keep.has(x.dataset.k))x.open=true});body.scrollTop=sc;autoYT()}
+function playYT(y){const f=document.createElement('div');f.className='bd-yt on';f.innerHTML='<iframe src="https://www.youtube.com/embed/'+y.dataset.yt+'?autoplay=1&mute=1&playsinline=1&rel=0" title="'+esc(y.dataset.n)+' 학생총회 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';y.replaceWith(f)}
+function autoYT(){if(!d.open)return;body.querySelectorAll('button.bd-yt').forEach(y=>{if(y.offsetParent!==null)playYT(y)})}
 let timer=null;
 b.addEventListener('click',()=>{if(d.showModal)d.showModal();else d.setAttribute('open','');render();body.scrollTop=0;clearInterval(timer);timer=setInterval(()=>{if(!body.querySelector('iframe'))render()},6e4)});
-d.addEventListener('close',()=>clearInterval(timer));let rz=null;window.addEventListener('resize',()=>{if(!d.open)return;clearTimeout(rz);rz=setTimeout(()=>{if(!body.querySelector('iframe'))render()},150)});
+d.addEventListener('close',()=>{clearInterval(timer);body.querySelectorAll('.bd-yt.on').forEach(x=>x.remove())});let rz=null;window.addEventListener('resize',()=>{if(!d.open)return;clearTimeout(rz);rz=setTimeout(()=>{if(!body.querySelector('iframe'))render()},150)});
 document.getElementById('boardX').addEventListener('click',()=>d.close());
 d.addEventListener('click',e=>{if(e.target===d){d.close();return}
-  const y=e.target.closest('button.bd-yt');if(y){const f=document.createElement('div');f.className='bd-yt on';f.innerHTML='<iframe src="https://www.youtube.com/embed/'+y.dataset.yt+'?autoplay=1&mute=1&playsinline=1&rel=0" title="'+esc(y.dataset.n)+' 학생총회 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';y.replaceWith(f);return}
+  const y=e.target.closest('button.bd-yt');if(y){playYT(y);return}
   const a=e.target.closest('.bd-sum a');if(a){e.preventDefault();const s=body.querySelector(a.getAttribute('href'));if(s)body.scrollTo({top:s.offsetTop-body.offsetTop,behavior:'smooth'});return}
   const g=e.target.closest('.bd-go');if(g){d.close();try{select(g.dataset.k);document.getElementById('dName').scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}}});
 d.addEventListener('keydown',e=>{if(window.BD_DEMO&&(e.key==='d'||e.key==='D')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){demoOn=!demoOn;render()}});
