@@ -1315,7 +1315,7 @@ function asmCard(id,st){if(!st)return '';const A=ASM[id],X=ASMX[id]||{},held=st=
   h+='<dt>안건</dt><dd>'+(X.agenda?'<ol>'+X.agenda.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ol>':esc(A.what||'미확인'))+'</dd>';
   h+='<dt>개의 정족수</dt><dd>';
   if(X.quorum){const n=held?X.openN:met?Math.max(lv?lv.n:0,X.quorum):lv?lv.n:0,mx=Math.max(n||0,X.quorum);
-    h+='<div class="qh"><b>'+nf(X.quorum)+'명</b>'+(held?'<em class="'+(n>=X.quorum?'ok':'')+'">'+(n>=X.quorum?'충족':'미달')+'</em>':met?'<em class="ok">충족</em>':cnt?'<em>집계 중</em>':'<em>출석 집계 전</em>')+'</div>';
+    const cur=LN.length?LN[LN.length-1][1]:0;h+='<div class="qh"><b>'+(cur?nf(cur)+' / ':'')+nf(X.quorum)+'명</b>'+(held?'<em class="'+(n>=X.quorum?'ok':'')+'">'+(n>=X.quorum?'충족':'미달')+'</em>':met?'<em class="ok">충족</em>':cnt?'<em>집계 중</em>':'<em>출석 집계 전</em>')+'</div>';
     h+='<div class="bar"><i style="width:'+(n/mx*100).toFixed(1)+'%"></i><u style="left:'+(X.quorum/mx*100).toFixed(1)+'%"></u></div>';
     const MR=met?LN.find(e=>e[0]>=X.live.met):null;
     h+=(LG.length?'<div class="lg">'+(LN.length?'<span class="mut">30분 단위 출석</span>':'')+LN.map((e,i)=>'<p'+(lv&&e[0]===lv.at?' class="now"':'')+(e===MR?' style="font-weight:700"':'')+'><span>'+fH(e[0])+'</span>'+'<b>'+nf(e[1])+'명</b><span class="mut">'+(X.quorum?(e[1]/X.quorum*100).toFixed(0)+'%':'')+'</span>'+((e[2]||e===MR)?'<span'+(e===MR?' style="white-space:nowrap"':' class="mut"')+'>'+(e===MR?'<strong>정족수 도달</strong>'+(X.live.met!==e[0]?' <span class="mut">'+fH(X.live.met)+'</span>':''):fH(e[2])+' 집계')+'</span>':'')+'</p>').join('')+'<span class="mut">마지막 확인 '+fD(X.live.checked)+' '+fH(X.live.checked)+'</span></div>':'')+'<span class="mut">'+(held&&n?'개의 시 출석 '+nf(n)+'명 / ':'')+esc(X.qbase||'')+'</span>'}
