@@ -1139,7 +1139,7 @@ document.addEventListener('click',e=>{const t=e.target,w=document.getElementById
 setTimeout(wallBtn,0);
 let asmOn=true;
 const asmState=id=>{const a=ASM[id];if(!a||!asmOn)return 0;if(a.held&&a.held<=T)return 2;if(a.plan&&a.ann<=T)return 1;return 0};
-const NS='http://www.w3.org/2000/svg',R=40,RI=R*0.6,DX=Math.sqrt(3)*R,DY=1.5*R,PL=126,PT=48;
+const NS='http://www.w3.org/2000/svg',R=40,RI=R*(1-0.4*2/3),DX=Math.sqrt(3)*R,DY=1.5*R,PL=126,PT=48;
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
 const XY=(cx,cy,deg,r)=>{const a=deg*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};
 const P=(cx,cy,deg,r)=>XY(cx,cy,deg,r).map(v=>v.toFixed(1)).join(',');
