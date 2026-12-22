@@ -1943,6 +1943,13 @@ function mapRip(){const svg=document.getElementById('map');if(!svg)return;const 
   g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='bdRip';g.dataset.sig=sig;g.setAttribute('class','bd-maprip');
   g.innerHTML=ks.map(k=>{const n=cur[k];return ['','b','c'].map(c=>'<polygon points="'+hexPts(n.cx,n.cy,R)+'" class="rp '+c+'" style="--pc:'+ASM[k].c+'"/>').join('')}).join('');svg.appendChild(g)}
 mapRip();setInterval(mapRip,1000);
+// 진행 중인 총회를 3초마다 돌아가며 선택한다. 사용자가 손대면 1분 쉬었다가 다시 돈다
+let holdTo=0;['pointerdown','keydown','wheel','touchstart'].forEach(ev=>window.addEventListener(ev,()=>{holdTo=Date.now()+6e4},{capture:true,passive:true}));
+const stOf=k=>(ASMX[k]||{}).conv||ASM[k].plan||ASM[k].held;
+const tour=first=>{if(typeof select!=='function'||typeof selId==='undefined')return;const ks=realLive().sort((p,q)=>stOf(p)-stOf(q));if(!ks.length)return;
+  if(!first&&(Date.now()<holdTo||document.hidden||document.querySelector('dialog[open]')||(document.activeElement&&document.activeElement.tagName==='IFRAME')))return;
+  const i=ks.indexOf(selId),k=i<0?ks[0]:ks[(i+1)%ks.length];if(k!==selId)select(k)};
+setTimeout(()=>tour(true),400);setInterval(()=>tour(false),3000);
 render();setInterval(()=>{if(!d.open)render()},6e4);
 if(location.hash==='#assembly')b.click()})();
 </script>
