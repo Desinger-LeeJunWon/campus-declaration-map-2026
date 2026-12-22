@@ -157,6 +157,9 @@ dialog.board::backdrop{background:rgba(0,0,0,.42)}
 .bd-map g.live polygon{stroke:var(--ink);stroke-width:3.5}
 .bd-map .rp{fill:none;stroke:var(--pc);stroke-width:3;transform-box:fill-box;transform-origin:center;opacity:0;pointer-events:none;animation:bdrip 2.4s ease-out infinite}
 .bd-map .rp.b{animation-delay:.8s}.bd-map .rp.c{animation-delay:1.6s}
+.bd-maprip .rp{fill:none;stroke:var(--pc);stroke-width:3;transform-box:fill-box;transform-origin:center;opacity:0;pointer-events:none;animation:bdrip 2.4s ease-out infinite}
+.bd-maprip .rp.b{animation-delay:.8s}.bd-maprip .rp.c{animation-delay:1.6s}
+@media (prefers-reduced-motion:reduce){.bd-maprip .rp{animation:none;opacity:.35;transform:scale(1.2)}.bd-maprip .rp.b,.bd-maprip .rp.c{display:none}}
 @keyframes bdrip{0%{transform:scale(1);opacity:.85;stroke-width:4}70%{opacity:.35}100%{transform:scale(1.4);opacity:0;stroke-width:1.5}}
 @media (prefers-reduced-motion:reduce){.bd-map .rp{animation:none;opacity:.35;transform:scale(1.2)}.bd-map .rp.b,.bd-map .rp.c{display:none}}
 .bd-map g.hi polygon,.bd-map g[data-k]:hover polygon{stroke:var(--ink);stroke-width:5}
@@ -1930,6 +1933,13 @@ d.addEventListener('click',e=>{if(e.target===d){d.close();return}
   const a=e.target.closest('.bd-sum a');if(a){e.preventDefault();const s=body.querySelector(a.getAttribute('href'));if(s)body.scrollTo({top:s.offsetTop-body.offsetTop,behavior:'smooth'});return}
   const g=e.target.closest('.bd-go');if(g){d.close();try{select(g.dataset.k);document.getElementById('dName').scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}}});
 d.addEventListener('keydown',e=>{if(window.BD_DEMO&&(e.key==='d'||e.key==='D')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){demoOn=!demoOn;render()}});
+// 본 지도에도 진행 중인 총회에 물결을 건다. 실제 시각 기준이고, 시간 슬라이더가 소집 시각보다 앞이면 숨긴다
+const realLive=()=>{const now=Date.now(),sl=typeof T==='number'?T:now;return Object.keys(ASM).filter(k=>{const A=ASM[k],X=ASMX[k]||{},s=X.conv||A.plan||A.held;return s<=now&&s<=sl&&!(X.endAt&&X.endAt<=now)&&typeof cur!=='undefined'&&cur[k]})};
+function mapRip(){const svg=document.getElementById('map');if(!svg)return;const ks=realLive(),sig=ks.join(',')+'|'+(typeof mode!=='undefined'?mode:'');let g=svg.querySelector('#bdRip');
+  if(g&&g.dataset.sig===sig)return;if(g)g.remove();if(!ks.length)return;
+  g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='bdRip';g.dataset.sig=sig;g.setAttribute('class','bd-maprip');
+  g.innerHTML=ks.map(k=>{const n=cur[k];return ['','b','c'].map(c=>'<polygon points="'+hexPts(n.cx,n.cy,R)+'" class="rp '+c+'" style="--pc:'+ASM[k].c+'"/>').join('')}).join('');svg.appendChild(g)}
+mapRip();setInterval(mapRip,1000);
 render();setInterval(()=>{if(!d.open)render()},6e4);
 if(location.hash==='#assembly')b.click()})();
 </script>
