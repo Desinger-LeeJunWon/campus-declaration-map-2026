@@ -2061,15 +2061,15 @@ function tline(all,now){const W=Math.floor(body.clientWidth-56);if(W<200)return 
   return '<section class="bd-tlw"><p><b>총회 시계열</b><span>선은 소집부터 폐회까지, 채운 표식은 개의, 빈 표식은 예정</span></p><svg class="bd-ts" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="학생총회 일정 시계열">'+g+'</svg></section>'}
 function render(){const now=Date.now(),all=Object.keys(ASM).map(k=>info(k,now));
   const keep=new Set([...body.querySelectorAll('details[open]')].map(x=>x.dataset.k)),sc=body.scrollTop;
-  const live=all.filter(o=>o.st==='open'||o.st==='count').sort((a,b)=>a.start-b.start),day=fD(now),planAll=all.filter(o=>o.st==='plan').sort((a,b)=>a.start-b.start),today=planAll.filter(o=>fD(o.start)===day),plan=planAll.filter(o=>fD(o.start)!==day),done=all.filter(o=>o.st==='done').sort((a,b)=>(b.X.endAt||0)-(a.X.endAt||0));
+  const live=all.filter(o=>o.st==='open'||o.st==='count').sort((a,b)=>a.start-b.start),day=fD(now),planAll=all.filter(o=>o.st==='plan').sort((a,b)=>a.start-b.start),today=planAll.filter(o=>fD(o.start)===day),plan=planAll.filter(o=>fD(o.start)!==day),doneAll=all.filter(o=>o.st==='done').sort((a,b)=>(b.X.endAt||0)-(a.X.endAt||0)),doneT=doneAll.filter(o=>fD(o.start)===day).sort((a,b)=>(a.X.endAt||0)-(b.X.endAt||0)),done=doneAll.filter(o=>fD(o.start)!==day);
   nowEl.textContent=sd(now)+' '+fH(now)+' 기준';
-  b.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M1 1h8v8H1zM11 1h8v8h-8zM1 11h8v8H1zM11 11h8v8h-8z"/></svg><span>학생총회 현황판 보기</span><i>진행 중 '+live.length+' / 오늘 예정 '+today.length+' / 예정 '+plan.length+' / 종료 '+done.length+'</i><em>→</em>';
+  b.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M1 1h8v8H1zM11 1h8v8h-8zM1 11h8v8H1zM11 11h8v8h-8z"/></svg><span>학생총회 현황판 보기</span><i>진행 중 '+live.length+' / 오늘 예정 '+today.length+(doneT.length?' / 오늘 끝남 '+doneT.length:'')+' / 예정 '+plan.length+' / 종료 '+done.length+'</i><em>→</em>';
   const tA=document.getElementById('tA'),tP=document.getElementById('tP');const made=all.filter(o=>o.A.held&&o.A.held<=now).length;if(tA&&tP){tA.textContent=made;tP.textContent=all.filter(o=>o.st==='plan'||o.st==='count').length}
   drawMap(all);
-  let h='<nav class="bd-sum"><a href="#bdLive"'+(live.length?' class="on"':'')+'><b>'+(live.length+today.length)+'</b><small>'+(today.length?'진행 중 '+live.length+' / 오늘 예정 '+today.length:'진행 중')+'</small></a><a href="#bdPlan"><b>'+plan.length+'</b><small>진행 예정</small></a><a href="#bdDone"><b>'+done.length+'</b><small>끝난 총회</small></a></nav>';
+  let h='<nav class="bd-sum"><a href="#bdLive"'+(live.length?' class="on"':'')+'><b>'+(live.length+today.length+doneT.length)+'</b><small>'+(today.length||doneT.length?'진행 중 '+live.length+(today.length?' / 오늘 예정 '+today.length:'')+(doneT.length?' / 오늘 끝남 '+doneT.length:''):'진행 중')+'</small></a><a href="#bdPlan"><b>'+plan.length+'</b><small>진행 예정</small></a><a href="#bdDone"><b>'+done.length+'</b><small>끝난 총회</small></a></nav>';
   h+=tline(all,now);
-  h+='<section class="bd-sec" id="bdLive"><h3>진행 중인 총회<small>오늘 예정인 총회 포함</small></h3>';
-  if(live.length+today.length)h+='<div class="bd-live">'+live.map(o=>liveCard(o,now)).join('')+today.map(o=>todayCard(o,now)).join('')+'</div>';
+  h+='<section class="bd-sec" id="bdLive"><h3>진행 중인 총회<small>오늘 예정이거나 오늘 끝난 총회 포함</small></h3>';
+  if(live.length+today.length+doneT.length)h+='<div class="bd-live">'+live.map(o=>liveCard(o,now)).join('')+today.map(o=>todayCard(o,now)).join('')+doneT.map(o=>doneCard(o,now)).join('')+'</div>';
   else h+='<p class="bd-none">지금 진행 중인 총회가 없습니다.'+(plan.length?' 다음은 <b>'+esc(nm(plan[0].k))+'</b> '+sd(plan[0].start)+' '+fH(plan[0].start)+', '+dur(plan[0].start-now)+' 뒤입니다.':'')+'</p>';
   h+='</section><section class="bd-sec" id="bdPlan"><h3>진행 예정인 총회<small>내일 이후, 시간과 장소가 공고된 곳</small>'+vsw('plan')+'</h3>';
   if(plan.length&&view.plan==='card')h+='<div class="bd-live">'+plan.map(o=>todayCard(o,now)).join('')+'</div>';
