@@ -1908,7 +1908,7 @@ function buildChart(){
   for(let t=TMIN;t<=CMAX;t+=6*HR){if(new Date(t+9*HR).getUTCHours()!==0)continue;const n=SS.filter(s=>s[10]>=t&&s[10]<t+24*HR).length;if(!n||dayW<62)continue;const dt=el('text',{x:chartX(t)+(TIGHT?30:new Date(t+9*HR).getUTCDate()>9?56:50),y:9},chart);dt.textContent=n+'건'}
   
   
-  document.getElementById('chartNote').textContent=NAR?'육각 표식은 학생총회(채움 열림, 빈 표식 예정), 누르면 그 대학을 고름':'시각 미확인 '+unk+'건은 해당일 정오에 옅은 막대. 육각 표식은 학생총회(채움 열림, 빈 표식 예정), 누르면 그 대학을 고름';
+  document.getElementById('chartNote').textContent=NAR?'위 막대는 학생총회, 칸 하나가 대학 한 곳(채움 열림, 빈 칸 예정)':'위 막대는 학생총회, 칸 하나가 대학 한 곳(채움 열림, 빈 칸 예정). 시각 미확인 선언 '+unk+'건은 해당일 정오에 옅은 막대';
   chartFuture=el('rect',{class:'future',y:0,height:y3},chart);
   // 학생총회: 막대 그래프 위에 겹쳐 찍는다. 열린 총회는 채운 표식, 예정은 빈 표식. 누르면 그 대학을 고른다
   {const ev=Object.keys(ASM).map(k=>{const a=ASM[k],x=ASMX[k]||{};return {k,a,x,held:!!a.held,t:a.held?(x.conv||a.held):a.plan,nm:uName(k).replace('학교','')}}).filter(e=>asmOn&&e.t).sort((p,q)=>p.t-q.t),rows=[];
@@ -1919,15 +1919,18 @@ function buildChart(){
      const tx=el('text',{class:'mgt',x:left?x-8:Math.max(x2,x+10)+8,y:yc+4.5,'text-anchor':left?'end':'start'},g);tx.textContent=nm;
      el('title',{},g).textContent=nm+' 12월 23일 17:00 신촌 집결, 20:00 행진, 21:30 국회 본집회';
      const pick=v=>{v.stopPropagation();select(MARCH.from)};g.addEventListener('pointerdown',pick);g.addEventListener('keydown',v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();pick(v)}})}
-   ev.forEach(e=>{const x=chartX(e.t),xe2=e.held&&e.x.endAt?chartX(e.x.endAt):x,nolab=NAR&&!e.held,lw=nolab?0:e.nm.length*9.2+8,left=xe2+10+lw>chartW,a0=left?x-8-lw:x-6,a1=left?xe2+6:xe2+8+lw;
-     let r=0;while(rows[r]&&rows[r].some(v=>a0<v[1]&&a1>v[0]))r++;(rows[r]=rows[r]||[]).push([a0,a1]);const y=y3-9-r*(NAR?11:12);
-     const g=el('g',{class:'ag',tabindex:0,role:'button','aria-label':e.nm+' 학생총회 '+(e.held?'열림':'예정')},chart);
-     el('rect',{x:a0,y:y-6,width:a1-a0,height:12,fill:'transparent'},g);
-     if(xe2>x)el('line',{class:'aspan',x1:x,x2:xe2,y1:y,y2:y,stroke:e.a.c},g);
-     el('polygon',{class:'am',points:hexPts(x,y,4.4),fill:e.held?e.a.c:'var(--surface)',stroke:e.a.c},g);
-     if(!nolab){const tx=el('text',{x:left?x-8:xe2+8,y:y+3.3,'text-anchor':left?'end':'start'},g);tx.textContent=e.nm}
-     el('title',{},g).textContent=uName(e.k)+' 학생총회 '+(e.held?'열림 ':'예정 ')+fmtT(e.t);
-     const pick=v=>{v.stopPropagation();select(e.k)};g.addEventListener('pointerdown',pick);g.addEventListener('keydown',v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();pick(v)}})});const need=Math.max(0,(rows.length-1)*(NAR?11:12)-61);if(need!==chartEx){chartEx=need;return buildChart()}}
+   {const SH=NAR?4:6,by={},asmBase=y3-46;ev.forEach(e=>{const b=Math.floor((e.t-TMIN)/BIN);(by[b]=by[b]||[]).push(e)});
+    const mxA=Math.max(0,...Object.values(by).map(v=>v.length));
+    el('line',{class:'grid',x1:0,x2:chartW,y1:asmBase+.5,y2:asmBase+.5},chart);
+    if(!NAR){const la=el('text',{x:2,y:asmBase-4},chart);la.textContent='학생총회';const lb=el('text',{x:2,y:asmBase+11},chart);lb.textContent='선언'}
+    Object.keys(by).forEach(b=>{const L=by[b].slice().sort((p,q)=>(q.held-p.held)||(p.t-q.t)),x0=b*bw+.5,w=Math.max(2,bw-1);
+      L.forEach((e,i)=>{const y=asmBase-(i+1)*SH;
+        const g=el('g',{},chart);
+        el('rect',{x:x0.toFixed(1),y:y+.5,width:w.toFixed(1),height:SH-1,fill:e.held?e.a.c:'var(--surface)',stroke:e.a.c,'stroke-width':1},g);
+        el('title',{},g).textContent=uName(e.k)+' 학생총회 '+(e.held?'열림 ':'예정 ')+fmtT(e.t);
+        });
+      if(L.length>1&&!NAR){const t=el('text',{class:'em',x:(x0+w/2).toFixed(1),y:asmBase-L.length*SH-3,'text-anchor':'middle'},chart);t.textContent=L.length}});
+    const need=Math.max(0,mxA*SH+12-34);if(need!==chartEx){chartEx=need;return buildChart()}}}
   chartCursor=el('line',{class:'cursor',y1:0,y2:H},chart);
 }
 let drag=false;const chartSet=e=>{const b=chart.getBoundingClientRect();stop();setT(TMIN+Math.round((e.clientX-b.left)/b.width*(CMAX-TMIN)/600000)*600000,false)};
