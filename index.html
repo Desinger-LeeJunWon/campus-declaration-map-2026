@@ -2302,8 +2302,10 @@ function det(o,now){const {k,A,X}=o,ev=[];
   if(X.yt)h+='<p class="bd-src"><a href="https://www.youtube.com/watch?v='+X.yt+'" target="_blank" rel="noopener">'+(X.endAt&&X.endAt<=now?'유튜브 생중계 다시 보기':'유튜브 생중계')+'</a></p>';
   h+=chLink(k,now);
   return h+'<button type="button" class="bd-go" data-k="'+k+'">지도에서 보기</button></div></div>'}
+// 하루의 경계는 아침 8시: 8시 전까지는 전날을 오늘로 본다
+const DAY0=8*36e5;
 function todayCard(o,now){const {A,X}=o,q=X.quorum;
-  let h='<article class="bd-card" data-k="'+o.k+'" style="--pc:'+A.c+'"><header>'+hex(A.c,false)+'<b>'+esc(nm(o.k))+'</b><span class="bd-st">'+(fD(o.start)===fD(now)?(bT==null?'오늘 예정':'그날 예정'):'예정')+'</span></header>';
+  let h='<article class="bd-card" data-k="'+o.k+'" style="--pc:'+A.c+'"><header>'+hex(A.c,false)+'<b>'+esc(nm(o.k))+'</b><span class="bd-st">'+(fD(o.start)===fD(now-DAY0)?(bT==null?'오늘 예정':'그날 예정'):'예정')+'</span></header>';
   h+='<p class="sub">'+sd(o.start)+' '+fH(o.start)+' 소집 예정 / '+esc(o.place)+'</p>';
   if(o.yt)h+='<button type="button" class="bd-yt" data-yt="'+o.yt+'" data-n="'+esc(nm(o.k))+'" aria-label="'+esc(nm(o.k))+' 학생총회 유튜브 생중계 재생"><span class="pl" aria-hidden="true">▶</span><span class="tx"><b>'+(bT==null?'유튜브 생중계':'유튜브 다시 보기')+'</b>누르면 이 자리에서 재생</span></button>';
   h+='<div class="big"><b>'+fH(o.start)+'</b><span>'+dur(o.start-now)+' 뒤'+(q?' / 정족수 '+nf(q)+'명':' / 정족수 인원수 미확인')+'</span></div>';
@@ -2361,9 +2363,9 @@ function axis(){const D=864e5,off=9*36e5,ks=Object.keys(ASM).map(k=>{const A=ASM
   TL={d0:Math.floor((Math.min(...ks.map(v=>v[0]))+off)/D)*D-off,d1:Math.ceil((Math.max(Date.now(),...ks.map(v=>Math.max(v[0],v[1])))+off)/D)*D-off+D/2}}
 function render(){const real=Date.now(),now=bT==null?real:bT;if(!TL)axis();const allR=Object.keys(ASM).map(k=>info(k,real)),all=bT==null?allR:Object.keys(ASM).filter(k=>!(ASM[k].ann&&ASM[k].ann>now)).map(k=>info(k,now));
   const keep=new Set([...body.querySelectorAll('details[open]')].map(x=>x.dataset.k)),sc=body.scrollTop,pv={};if(playing)body.querySelectorAll('.bd-card[data-k]').forEach(c=>{const i=c.querySelector('.bd-bar i'),n=c.querySelector('.big b');pv[c.dataset.k]=[i?i.style.width:'0%',n?n.textContent:'']});
-  const live=all.filter(o=>o.st==='open'||o.st==='count').sort((a,b)=>a.start-b.start),day=fD(now),planAll=all.filter(o=>o.st==='plan').sort((a,b)=>a.start-b.start),today=planAll.filter(o=>fD(o.start)===day),plan=planAll.filter(o=>fD(o.start)!==day),doneAll=all.filter(o=>o.st==='done').sort((a,b)=>(b.X.endAt||0)-(a.X.endAt||0)),doneT=doneAll.filter(o=>fD(o.start)===day).sort((a,b)=>(a.X.endAt||0)-(b.X.endAt||0)),done=doneAll.filter(o=>fD(o.start)!==day);
+  const live=all.filter(o=>o.st==='open'||o.st==='count').sort((a,b)=>a.start-b.start),day=fD(now-DAY0),planAll=all.filter(o=>o.st==='plan').sort((a,b)=>a.start-b.start),today=planAll.filter(o=>fD(o.start)===day),plan=planAll.filter(o=>fD(o.start)!==day),doneAll=all.filter(o=>o.st==='done').sort((a,b)=>(b.X.endAt||0)-(a.X.endAt||0)),doneT=doneAll.filter(o=>fD(o.start)===day).sort((a,b)=>(a.X.endAt||0)-(b.X.endAt||0)),done=doneAll.filter(o=>fD(o.start)!==day);
   nowEl.textContent=sd(now)+' '+fH(now)+(bT==null?' 기준':' 시점');d.classList.toggle('past',bT!=null);scrubSync(now,real);
-  {const dR=fD(real),lv=allR.filter(o=>o.st==='open'||o.st==='count').length,pl=allR.filter(o=>o.st==='plan'),td=pl.filter(o=>fD(o.start)===dR).length,dn=allR.filter(o=>o.st==='done'),dt=dn.filter(o=>fD(o.start)===dR).length;
+  {const dR=fD(real-DAY0),lv=allR.filter(o=>o.st==='open'||o.st==='count').length,pl=allR.filter(o=>o.st==='plan'),td=pl.filter(o=>fD(o.start)===dR).length,dn=allR.filter(o=>o.st==='done'),dt=dn.filter(o=>fD(o.start)===dR).length;
   b.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M1 1h8v8H1zM11 1h8v8h-8zM1 11h8v8H1zM11 11h8v8h-8z"/></svg><span>학생총회 현황판 보기</span><i>진행 중 '+lv+' / 오늘 예정 '+td+(dt?' / 오늘 끝남 '+dt:'')+' / 예정 '+(pl.length-td)+' / 종료 '+(dn.length-dt)+'</i><em>→</em>'}
   const tA=document.getElementById('tA'),tP=document.getElementById('tP');const made=allR.filter(o=>o.A.held&&o.A.held<=real).length;if(tA&&tP){tA.textContent=made;tP.textContent=allR.filter(o=>o.st==='plan'||o.st==='count').length}
   drawMap(all,now);
